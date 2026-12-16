@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <title>anifreex — аниме онлайн</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="anifreex">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("hk:theme"))||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
@@ -17,7 +24,7 @@ body{margin:0;color:var(--text);font:400 15px/1.55 var(--font);background:radial
 a{color:inherit;text-decoration:none}
 button,select,input,textarea{font:inherit;color:var(--text)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:10px 18px;padding-top:max(10px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .logo{font:800 18px var(--head);display:flex;align-items:center;gap:8px}
 .logo i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2))}
 .tabs{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 24px));display:flex;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px #0004}
@@ -112,6 +119,7 @@ h2 button,h2 .btn{margin-left:auto}
 <body>
 <header>
   <a class="logo" href="#/"><i></i><span id="nm"></span></a>
+  <button class="btn pri" id="inst" hidden style="margin-left:auto;padding:7px 14px;font-size:13px">📲 Установить</button>
   <button class="ib" id="th" style="margin-left:auto" aria-label="Сменить тему"></button>
 </header>
 <main id="app"></main>
@@ -126,9 +134,41 @@ const HOSTS = ["https://anilibria.top", "https://aniliberty.top"];
 const ST = {watching:"Смотрю", planned:"В планах", completed:"Просмотрено", postponed:"Отложено", dropped:"Брошено"};
 const COL = {watching:"#2fb877", planned:"#3b8def", completed:"#7a5cf0", postponed:"#e89a1e", dropped:"#e5484d"};
 const DAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
-let host = HOSTS[0], hls, cleanup = () => {};
+let host = HOSTS[0], hls, cleanup = () => {}, deferredPrompt = null;
 const $ = s => document.querySelector(s), app = $("#app");
 document.getElementById("nm").textContent = APP_NAME;
+
+// Регистрация Service Worker для PWA
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+// Кнопка установки приложения
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const ibtn = $("#inst");
+  ibtn.hidden = false;
+  $("#th").style.marginLeft = "0";
+});
+$("#inst").onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === "accepted") {
+    $("#inst").hidden = true;
+    $("#th").style.marginLeft = "auto";
+    toast("Приложение установлено!");
+  }
+  deferredPrompt = null;
+};
+window.addEventListener("appinstalled", () => {
+  $("#inst").hidden = true;
+  $("#th").style.marginLeft = "auto";
+  deferredPrompt = null;
+});
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const abs = u => !u ? "" : /^https?:/.test(u) ? u : host + (u[0] === "/" ? "" : "/") + u;
@@ -154,6 +194,8 @@ function setTheme(t) {
   const k = t === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
   document.documentElement.dataset.theme = k;
   $("#th").textContent = k === "dark" ? "☀" : "☾";
+  const mt = document.querySelector('meta[name="theme-color"]');
+  if (mt) mt.content = k === "dark" ? "#0a0c16" : "#f5f4fb";
 }
 function setAccent(c) {
   const st = document.documentElement.style;
@@ -428,6 +470,7 @@ function settings() {
   const row = (t, c) => `<div class="row"><div>${t}</div><div>${c}</div></div>`;
   const seg = (n, o, v) => `<div class="chips" data-seg="${n}">${o.map(([k, l]) => `<button class="chip${String(v) === String(k) ? " on" : ""}" data-v="${k}">${l}</button>`).join("")}</div>`;
   const onoff = [[true, "Вкл"], [false, "Выкл"]];
+  const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   app.innerHTML = `<h2 style="margin-top:0">Настройки</h2>
   <div class="panel">${row("Имя", `<input class="inp" id="nm2" value="${esc(S.name)}" maxlength="24" aria-label="Имя">`)}
     ${row("Аватар", seg("avatar", ["🦊", "🐱", "🐺", "🐼", "🦉", "🌸"].map(a => [a, a]), S.avatar))}</div>
@@ -439,11 +482,23 @@ function settings() {
     ${row("Пропускать опенинг сам", seg("autoSkip", onoff, S.autoSkip))}</div>
   <div class="panel">${row("Данные", '<button class="btn" id="exp">Экспорт</button> <button class="btn" id="imp">Импорт</button> <button class="btn" id="clr">Очистить</button>')}</div>
   <div class="panel">
+    ${row('Приложение (PWA)<div class="dim" style="font-size:13px">' + (isStandalone ? 'Запущено как установленное приложение' : 'Можно установить на рабочий стол телефона или ПК') + '</div>', isStandalone ? '<span class="chip on">✓ Установлено</span>' : '<button class="btn" id="pinst">📲 Как установить</button>')}
+  </div>
+  <div class="panel">
     ${row('О разработчике<div class="dim" style="font-size:13px">Создатель проекта ' + esc(APP_NAME) + '</div>', `<a class="btn pri" href="${esc(DEV_TG)}" target="_blank" rel="noopener noreferrer">✈️ @zigoretoff</a>`)}
   </div>
   <input type="file" id="file" accept="application/json" hidden>
   <p class="dim">${esc(APP_NAME)}: списки и настройки хранятся только в этом браузере. Экспорт поможет перенести их на другое устройство.</p>`;
   $("#nm2").oninput = e => { S.name = e.target.value.trim() || "Аниме-фан"; saveS(); };
+  if ($("#pinst")) {
+    $("#pinst").onclick = async () => {
+      if (deferredPrompt) {
+        $("#inst").click();
+      } else {
+        alert("Чтобы установить приложение:\n\n• Android (Chrome): меню ⋮ → «Добавить на гл. экран» или «Установить приложение».\n• iPhone (Safari): кнопка «Поделиться» (квадрат со стрелкой) → «На экран „Домой“».\n• ПК (Chrome/Edge): значок установки в правой части адресной строки.");
+      }
+    };
+  }
   app.onclick = e => {
     const b = e.target.closest("[data-v]"), g = b && b.closest("[data-seg]"); if (!g) return;
     const n = g.dataset.seg, v = b.dataset.v;
@@ -522,7 +577,6 @@ async function release(id) {
     <div id="frbox"></div>
     <p class="dim">Горячие клавиши: ←/→ перемотка 10 с, Пробел пауза, N/P серии, F полный экран, M звук.</p></div></div>`;
 
-  // Связанные релизы (франшиза)
   api("/anime/franchises/release/" + encodeURIComponent(r.id)).then(frRaw => {
     const arr = Array.isArray(frRaw) ? frRaw : (frRaw?.data || (frRaw ? [frRaw] : []));
     const rels = [];
