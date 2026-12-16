@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 body{margin:0;color:var(--text);font:400 15px/1.55 var(--font);background:radial-gradient(900px 420px at 85% -120px,color-mix(in srgb,var(--acc) 24%,transparent),transparent),var(--bg);min-height:100vh}
 a{color:inherit;text-decoration:none}
-button,select,input{font:inherit;color:var(--text)}
+button,select,input,textarea{font:inherit;color:var(--text)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .logo{font:800 18px var(--head);display:flex;align-items:center;gap:8px}
@@ -23,10 +23,12 @@ header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center
 .tabs{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 24px));display:flex;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px #0004}
 .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:20px;color:var(--dim);font-size:11px;font-weight:500;transition:background .2s,color .2s}
 .tabs a.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
-.sf{display:flex;gap:8px;margin-bottom:14px}
+.sf{display:flex;gap:8px;margin-bottom:12px}
 #q{flex:1;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-.prof{display:flex;align-items:center;gap:16px;padding:20px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
-.av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.flt select{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer}
+.prof{display:flex;align-items:center;gap:16px;padding:20px;border-radius:22px;border:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,var(--acc),var(--acc2));flex-shrink:0}
 .prof h1{font:800 20px var(--head);margin:0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:14px}
 .stat{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);display:flex;flex-direction:column}
@@ -42,8 +44,8 @@ header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center
 .sw.on{border-color:var(--text)}
 .ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px}
 main{max-width:1180px;margin:0 auto;padding:18px 18px 110px}
-h2{font:700 17px var(--head);margin:26px 0 14px;display:flex;align-items:center;gap:12px}
-h2 button{margin-left:auto}
+h2{font:700 17px var(--head);margin:26px 0 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h2 button,h2 .btn{margin-left:auto}
 .hero{position:relative;min-height:340px;border-radius:24px;overflow:hidden;display:flex;align-items:flex-end;border:1px solid var(--line)}
 .hero .bg{position:absolute;inset:-20px;background:center/cover;filter:blur(22px) saturate(1.2);transform:scale(1.1)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 5%,transparent 80%),linear-gradient(to right,color-mix(in srgb,var(--bg) 85%,transparent),transparent 70%)}
@@ -51,7 +53,7 @@ h2 button{margin-left:auto}
 .hero img{width:150px;border-radius:14px;box-shadow:0 14px 40px #0007}
 .hero h1{font:800 clamp(22px,4vw,34px)/1.15 var(--head);margin:0 0 8px}
 .hero p{margin:0 0 14px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:560px}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;font-size:14px}
 .btn:hover{border-color:var(--acc)}
 .btn.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;color:#fff;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
@@ -60,6 +62,7 @@ h2 button{margin-left:auto}
 .card .p::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:#fff;background:#0006;opacity:0;transition:opacity .2s}
 .card:hover .p::after{opacity:1}
 .bd{position:absolute;left:8px;top:8px;z-index:1;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff}
+.rt-bd{position:absolute;left:8px;bottom:8px;z-index:1;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:#000b;color:#ffd166;backdrop-filter:blur(4px)}
 .fv{position:absolute;right:8px;top:6px;z-index:1;color:#ff6b8b;text-shadow:0 1px 4px #000a}
 .card .t{margin-top:8px;font-weight:600;font-size:14px;line-height:1.3}
 .card .s{color:var(--dim);font-size:12px}
@@ -86,6 +89,20 @@ h2 button{margin-left:auto}
 .dim{color:var(--dim)}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .tags span{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.rate-box{margin-top:14px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:grid;gap:10px}
+.stars{display:flex;gap:4px;flex-wrap:wrap}
+.star{padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px;font-weight:600}
+.star.on{background:#ffd166;color:#1b1a2e;border-color:#ffd166}
+.note-inp{width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);resize:vertical;min-height:44px}
+.fr-list{display:grid;gap:8px;margin-top:10px}
+.fr-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fr-item:hover{border-color:var(--acc)}
+.fr-item.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.fr-item img{width:42px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.modal{position:fixed;inset:0;z-index:60;background:#0009;backdrop-filter:blur(8px);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;max-width:440px;width:100%;display:grid;gap:12px}
+.mbox canvas{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
 .msg{padding:40px 16px;text-align:center;color:var(--dim)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;transition:.25s;z-index:50;font-weight:500}
 #toast.on{opacity:1;transform:translateX(-50%)}
@@ -99,13 +116,16 @@ h2 button{margin-left:auto}
 </header>
 <main id="app"></main>
 <div id="toast" role="status"></div>
+<div class="modal" id="smodal"><div class="mbox"><div style="display:flex;justify-content:space-between;align-items:center"><b>Карточка статистики</b><button class="ib" id="sclose">✕</button></div><canvas id="scnv" width="800" height="460"></canvas><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn pri" id="sdl">Скачать PNG</button></div></div></div>
 <nav class="tabs" id="bnav" aria-label="Разделы"></nav>
 
 <script>
-const APP_NAME = "anifreex";               // ← название сайта меняется здесь и в <title>
+const APP_NAME = "anifreex";
+const DEV_TG = "https://t.me/zigoretoff";
 const HOSTS = ["https://anilibria.top", "https://aniliberty.top"];
 const ST = {watching:"Смотрю", planned:"В планах", completed:"Просмотрено", postponed:"Отложено", dropped:"Брошено"};
 const COL = {watching:"#2fb877", planned:"#3b8def", completed:"#7a5cf0", postponed:"#e89a1e", dropped:"#e5484d"};
+const DAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
 let host = HOSTS[0], hls, cleanup = () => {};
 const $ = s => document.querySelector(s), app = $("#app");
 document.getElementById("nm").textContent = APP_NAME;
@@ -157,7 +177,8 @@ const skeleton = () => app.innerHTML = `<div class="grid">${'<div class="sk"></d
 function card(x) {
   const d = db[x.id] || {}, sub = x.sub || [x.year, x.eps && x.eps + " эп."].filter(Boolean).join(" · ");
   return `<a class="card" href="#/release/${esc(x.id)}"><div class="p" style="background-image:url('${esc(x.posterUrl)}')">
-    ${d.status ? `<span class="bd" style="background:${COL[d.status]}">${ST[d.status]}</span>` : ""}${d.fav ? '<span class="fv">♥</span>' : ""}</div>
+    ${d.status ? `<span class="bd" style="background:${COL[d.status]}">${ST[d.status]}</span>` : ""}${d.fav ? '<span class="fv">♥</span>' : ""}
+    ${d.rating ? `<span class="rt-bd">★ ${d.rating}</span>` : ""}</div>
     <div class="t">${esc(x.title)}</div><div class="s">${esc(sub)}</div></a>`;
 }
 const norm = r => ({id: r.id, title: title(r), posterUrl: poster(r), year: r.year, eps: r.episodes_total});
@@ -166,16 +187,51 @@ const grid = l => `<div class="grid">${l.map(card).join("")}</div>`;
 async function home() {
   skeleton();
   try {
-    const raw = await api("/anime/releases/latest?limit=36");
+    const [raw, schedRaw] = await Promise.all([
+      api("/anime/releases/latest?limit=36"),
+      api("/anime/schedule/now").catch(() => null)
+    ]);
     const items = (Array.isArray(raw) ? raw : raw.data || []);
     const h = items.find(r => poster(r)) || items[0];
     const cont = Object.values(db).filter(d => d.status === "watching").sort((a, b) => b.ts - a.ts).slice(0, 8)
       .map(d => ({...d, sub: d.ep != null ? "Серия " + (d.ep + 1) : ""}));
+
+    let schedHtml = "";
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    if (schedRaw) {
+      const sArr = Array.isArray(schedRaw) ? schedRaw : (schedRaw.data || Object.values(schedRaw));
+      const byDay = Array.from({length: 7}, () => []);
+      sArr.forEach(item => {
+        const rel = item.release || item;
+        const dVal = item.publish_day?.value ?? rel.publish_day?.value;
+        if (dVal >= 1 && dVal <= 7 && rel.id) byDay[dVal - 1].push(norm(rel));
+      });
+      if (byDay.some(d => d.length)) {
+        window._schedDays = byDay;
+        schedHtml = `<h2>Расписание онгоингов</h2>
+          <div class="chips" id="sdays" style="margin-bottom:14px">${DAYS.map((dn, idx) =>
+            `<button class="chip${idx === todayIdx ? " on" : ""}" data-day="${idx}">${dn.slice(0, 2)}${idx === todayIdx ? " · сегодня" : ""}</button>`).join("")}</div>
+          <div id="slist">${byDay[todayIdx].length ? `<div class="hs">${byDay[todayIdx].map(card).join("")}</div>` : '<div class="dim" style="padding:10px 0">На этот день релизов не запланировано.</div>'}</div>`;
+      }
+    }
+
     app.innerHTML = (h ? `<section class="hero"><div class="bg" style="background-image:url('${esc(poster(h))}')"></div>
       <div class="in"><img src="${esc(poster(h))}" alt=""><div><h1>${esc(title(h))}</h1>
       <p>${esc(h.description || "")}</p><a class="btn pri" href="#/release/${esc(h.id)}">▶ Смотреть</a></div></div></section>` : "") +
       (cont.length ? `<h2>Продолжить просмотр</h2>${grid(cont)}` : "") +
+      schedHtml +
       `<h2>Новое на сайте <button class="btn" id="rnd">🎲 Случайное</button></h2>${grid(items.map(norm))}`;
+
+    if ($("#sdays")) {
+      $("#sdays").onclick = e => {
+        const b = e.target.closest("[data-day]"); if (!b) return;
+        const d = +b.dataset.day;
+        $("#sdays").querySelectorAll(".chip").forEach(c => c.classList.toggle("on", +c.dataset.day === d));
+        const list = window._schedDays[d] || [];
+        $("#slist").innerHTML = list.length ? `<div class="hs">${list.map(card).join("")}</div>` : '<div class="dim" style="padding:10px 0">На этот день релизов не запланировано.</div>';
+      };
+    }
+
     $("#rnd").onclick = async () => {
       try { const x = await api("/anime/releases/random?limit=1"); const r = Array.isArray(x) ? x[0] : x; location.hash = "#/release/" + r.id; }
       catch (e) { toast("Не получилось выбрать случайное"); }
@@ -183,37 +239,188 @@ async function home() {
   } catch (e) { fail(e); }
 }
 
-async function search(q = "") {
+let genresCache = null;
+async function loadGenres() {
+  if (genresCache) return genresCache;
+  try {
+    const raw = await api("/anime/genres");
+    genresCache = Array.isArray(raw) ? raw : (raw.data || []);
+  } catch (e) { genresCache = []; }
+  return genresCache;
+}
+
+async function search(q = "", f = {}) {
   let hist = store.get("hk:hist") || [];
-  app.innerHTML = `<form id="sf" class="sf"><input id="q" type="search" placeholder="Название аниме…" value="${esc(q)}" aria-label="Поиск"><button class="btn pri">Найти</button></form><div id="res"></div>`;
-  $("#sf").onsubmit = e => { e.preventDefault(); const v = $("#q").value.trim(); if (v) location.hash = "#/search/" + encodeURIComponent(v); };
+  const genres = await loadGenres();
+  const years = [];
+  for (let y = new Date().getFullYear(); y >= 2000; y--) years.push(y);
+
+  app.innerHTML = `<form id="sf" class="sf"><input id="q" type="search" placeholder="Название аниме…" value="${esc(q)}" aria-label="Поиск"><button class="btn pri">Найти</button></form>
+    <div class="flt">
+      <select id="fg" aria-label="Жанр"><option value="">Все жанры</option>${genres.map(g => `<option value="${g.id}"${String(f.genre) === String(g.id) ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select>
+      <select id="fy" aria-label="Год"><option value="">Любой год</option>${years.map(y => `<option value="${y}"${String(f.year) === String(y) ? " selected" : ""}>${y}</option>`).join("")}</select>
+      <select id="fs" aria-label="Статус"><option value="">Любой статус</option><option value="IS_ONGOING"${f.status === "IS_ONGOING" ? " selected" : ""}>Онгоинг</option><option value="IS_NOT_ONGOING"${f.status === "IS_NOT_ONGOING" ? " selected" : ""}>Завершён</option></select>
+      ${(q || f.genre || f.year || f.status) ? '<button class="chip" id="fclr" type="button">✕ Сбросить</button>' : ""}
+    </div>
+    <div id="res"></div>`;
+
+  const trigger = () => {
+    const v = $("#q").value.trim();
+    const nf = {genre: $("#fg").value, year: $("#fy").value, status: $("#fs").value};
+    if (v && !nf.genre && !nf.year && !nf.status) location.hash = "#/search/" + encodeURIComponent(v);
+    else search(v, nf);
+  };
+
+  $("#sf").onsubmit = e => { e.preventDefault(); trigger(); };
+  $("#fg").onchange = trigger;
+  $("#fy").onchange = trigger;
+  $("#fs").onchange = trigger;
+  if ($("#fclr")) $("#fclr").onclick = () => { location.hash = "#/search"; search("", {}); };
+
   const res = $("#res");
-  if (!q) {
+  const hasFilters = f.genre || f.year || f.status;
+
+  if (!q && !hasFilters) {
     $("#q").focus();
     res.innerHTML = hist.length ? `<h2>Недавние запросы <button class="btn" id="hc">Очистить</button></h2><div class="chips">${hist.map(h => `<a class="chip" href="#/search/${encodeURIComponent(h)}">${esc(h)}</a>`).join("")}</div>`
-      : '<div class="msg">Введите название аниме, например «Магическая битва».</div>';
+      : '<div class="msg">Введите название аниме или выберите жанр / год выше.</div>';
     if (hist.length) $("#hc").onclick = () => { store.set("hk:hist", []); search(); };
     return;
   }
-  hist = [q, ...hist.filter(h => h !== q)].slice(0, 8); store.set("hk:hist", hist);
+
+  if (q) { hist = [q, ...hist.filter(h => h !== q)].slice(0, 8); store.set("hk:hist", hist); }
   res.innerHTML = '<div class="grid">' + '<div class="sk"></div>'.repeat(8) + "</div>";
+
   try {
-    const raw = await api("/app/search/releases?query=" + encodeURIComponent(q));
-    const items = Array.isArray(raw) ? raw : raw.data || [];
-    res.innerHTML = items.length ? grid(items.map(norm)) : '<div class="msg">Ничего не найдено. Попробуйте другое название.</div>';
+    let items = [];
+    if (hasFilters) {
+      const p = new URLSearchParams({limit: 36});
+      if (q) p.set("f[search]", q);
+      if (f.genre) p.set("f[genres]", f.genre);
+      if (f.year) { p.set("f[years][from_year]", f.year); p.set("f[years][to_year]", f.year); }
+      if (f.status) p.set("f[publish_statuses]", f.status);
+      const raw = await api("/anime/catalog/releases?" + p.toString());
+      items = Array.isArray(raw) ? raw : raw.data || [];
+    } else {
+      const raw = await api("/app/search/releases?query=" + encodeURIComponent(q));
+      items = Array.isArray(raw) ? raw : raw.data || [];
+    }
+    res.innerHTML = items.length ? grid(items.map(norm)) : '<div class="msg">Ничего не найдено. Попробуйте изменить запрос или фильтры.</div>';
   } catch (e) { fail(e); }
 }
+
+function openShareCard() {
+  const all = Object.values(db);
+  const eps = all.reduce((n, d) => n + (d.maxEp != null ? d.maxEp + 1 : 0), 0);
+  const completed = all.filter(d => d.status === "completed").length;
+  const watching = all.filter(d => d.status === "watching").length;
+  const rated = all.filter(d => d.rating);
+  const avg = rated.length ? (rated.reduce((s, d) => s + d.rating, 0) / rated.length).toFixed(1) : "—";
+  const top3 = [...all].filter(d => d.rating || d.fav).sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.fav ? 1 : 0) - (a.fav ? 1 : 0)).slice(0, 3);
+
+  const c = $("#scnv"), ctx = c.getContext("2d");
+  const isDark = document.documentElement.dataset.theme === "dark";
+  const acc = getComputedStyle(document.documentElement).getPropertyValue("--acc").trim() || "#8b6cff";
+
+  ctx.fillStyle = isDark ? "#0a0c16" : "#f5f4fb";
+  ctx.fillRect(0, 0, 800, 460);
+
+  const grd = ctx.createRadialGradient(720, 40, 20, 720, 40, 420);
+  grd.addColorStop(0, acc + "55");
+  grd.addColorStop(1, "transparent");
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, 800, 460);
+
+  ctx.strokeStyle = isDark ? "#262b4d" : "#e2e0f0";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(18, 18, 764, 424);
+
+  ctx.fillStyle = acc;
+  ctx.beginPath(); ctx.arc(54, 54, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = isDark ? "#eef0ff" : "#1b1a2e";
+  ctx.font = "800 22px Unbounded, sans-serif";
+  ctx.fillText(APP_NAME, 74, 62);
+
+  ctx.font = "44px sans-serif";
+  ctx.fillText(S.avatar, 44, 134);
+  ctx.fillStyle = isDark ? "#eef0ff" : "#1b1a2e";
+  ctx.font = "800 28px Unbounded, sans-serif";
+  ctx.fillText(S.name, 104, 128);
+  ctx.fillStyle = isDark ? "#8f95b8" : "#6b6985";
+  ctx.font = "500 15px Onest, sans-serif";
+  ctx.fillText("Личная статистика просмотра", 104, 152);
+
+  const boxes = [
+    ["Просмотрено", completed, "#7a5cf0"],
+    ["Смотрю", watching, "#2fb877"],
+    ["Серий", eps, "#3b8def"],
+    ["Средний балл", avg, "#ffd166"]
+  ];
+  boxes.forEach(([lbl, val, col], i) => {
+    const x = 44 + i * 182, y = 182;
+    ctx.fillStyle = isDark ? "#171b33" : "#ffffff";
+    ctx.fillRect(x, y, 168, 86);
+    ctx.fillStyle = col;
+    ctx.fillRect(x, y, 168, 4);
+    ctx.fillStyle = isDark ? "#eef0ff" : "#1b1a2e";
+    ctx.font = "800 26px Unbounded, sans-serif";
+    ctx.fillText(String(val), x + 16, y + 46);
+    ctx.fillStyle = isDark ? "#8f95b8" : "#6b6985";
+    ctx.font = "500 13px Onest, sans-serif";
+    ctx.fillText(lbl, x + 16, y + 70);
+  });
+
+  ctx.fillStyle = isDark ? "#eef0ff" : "#1b1a2e";
+  ctx.font = "700 16px Unbounded, sans-serif";
+  ctx.fillText("Топ любимых тайтлов", 44, 308);
+
+  if (top3.length) {
+    top3.forEach((t, i) => {
+      const y = 336 + i * 30;
+      ctx.fillStyle = acc;
+      ctx.font = "700 15px Onest, sans-serif";
+      ctx.fillText(`#${i + 1}`, 44, y);
+      ctx.fillStyle = isDark ? "#eef0ff" : "#1b1a2e";
+      const name = t.title.length > 48 ? t.title.slice(0, 47) + "…" : t.title;
+      ctx.fillText(name, 76, y);
+      if (t.rating) {
+        ctx.fillStyle = "#ffd166";
+        ctx.fillText(`★ ${t.rating}/10`, 680, y);
+      }
+    });
+  } else {
+    ctx.fillStyle = isDark ? "#8f95b8" : "#6b6985";
+    ctx.font = "400 15px Onest, sans-serif";
+    ctx.fillText("Оценивайте аниме от 1 до 10, чтобы они появились здесь", 44, 340);
+  }
+
+  $("#smodal").classList.add("on");
+}
+$("#sclose").onclick = () => $("#smodal").classList.remove("on");
+$("#smodal").onclick = e => { if (e.target === $("#smodal")) $("#smodal").classList.remove("on"); };
+$("#sdl").onclick = () => {
+  const a = document.createElement("a");
+  a.download = `${APP_NAME}-stats.png`;
+  a.href = $("#scnv").toDataURL("image/png");
+  a.click();
+  toast("Карточка сохранена");
+};
 
 function profile() {
   const all = Object.values(db), by = k => all.filter(d => d.status === k);
   const eps = all.reduce((n, d) => n + (d.maxEp != null ? d.maxEp + 1 : 0), 0);
   const total = all.filter(d => d.status).length, fav = all.filter(d => d.fav);
+  const rated = all.filter(d => d.rating).sort((a, b) => b.rating - a.rating);
+  const avg = rated.length ? (rated.reduce((s, d) => s + d.rating, 0) / rated.length).toFixed(1) : null;
   const row = (k, name, l) => l.length ? `<h2>${name} <a class="btn" href="#/list/${k}">Все ${l.length}</a></h2><div class="hs">${[...l].sort((a, b) => b.ts - a.ts).slice(0, 12).map(card).join("")}</div>` : "";
   app.innerHTML = `<section class="prof"><div class="av">${esc(S.avatar)}</div><div><h1>${esc(S.name)}</h1>
-    <div class="dim">${total} в списках · ${eps} серий просмотрено</div></div><a class="btn" style="margin-left:auto" href="#/settings">Изменить</a></section>
+    <div class="dim">${total} в списках · ${eps} серий${avg ? ` · ★ ${avg} ср. балл` : ""}</div></div>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="shbtn">📤 Поделиться</button><a class="btn" href="#/settings">Изменить</a></div></section>
     <div class="stats">${Object.entries(ST).map(([k, n]) => `<a class="stat" href="#/list/${k}" style="--c:${COL[k]}"><b>${by(k).length}</b><span>${n}</span></a>`).join("")}</div>` +
+    (rated.length ? `<h2>★ Мои оценки</h2><div class="hs">${rated.slice(0, 12).map(card).join("")}</div>` : "") +
     (total || fav.length ? Object.entries(ST).map(([k, n]) => row(k, n, by(k))).join("") + row("fav", "♥ Избранное", fav)
       : '<div class="msg">Профиль пока пустой. Найдите аниме и добавьте его в «Смотрю» или «В планах».</div>');
+  $("#shbtn").onclick = openShareCard;
 }
 
 function settings() {
@@ -231,6 +438,9 @@ function settings() {
     ${row("Следующая серия сама", seg("autoNext", onoff, S.autoNext))}
     ${row("Пропускать опенинг сам", seg("autoSkip", onoff, S.autoSkip))}</div>
   <div class="panel">${row("Данные", '<button class="btn" id="exp">Экспорт</button> <button class="btn" id="imp">Импорт</button> <button class="btn" id="clr">Очистить</button>')}</div>
+  <div class="panel">
+    ${row('О разработчике<div class="dim" style="font-size:13px">Создатель проекта ' + esc(APP_NAME) + '</div>', `<a class="btn pri" href="${esc(DEV_TG)}" target="_blank" rel="noopener noreferrer">✈️ @zigoretoff</a>`)}
+  </div>
   <input type="file" id="file" accept="application/json" hidden>
   <p class="dim">${esc(APP_NAME)}: списки и настройки хранятся только в этом браузере. Экспорт поможет перенести их на другое устройство.</p>`;
   $("#nm2").oninput = e => { S.name = e.target.value.trim() || "Аниме-фан"; saveS(); };
@@ -264,7 +474,7 @@ $("#bnav").innerHTML = [["home", "#/", "Главная"], ["search", "#/search",
   .map(([k, h, n]) => `<a href="${h}" data-n="${k}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg><span>${n}</span></a>`).join("");
 
 function mylist(tab = "all") {
-  const all = Object.values(db).filter(d => d.status || d.fav).sort((a, b) => b.ts - a.ts);
+  const all = Object.values(db).filter(d => d.status || d.fav || d.rating).sort((a, b) => b.ts - a.ts);
   const tabs = [["all", "Все"], ...Object.entries(ST), ["fav", "♥ Избранное"]];
   const l = all.filter(d => tab === "all" || (tab === "fav" ? d.fav : d.status === tab));
   app.innerHTML = `<h2>Мой список</h2><div class="chips" id="tabs">${tabs.map(([k, v]) =>
@@ -297,12 +507,46 @@ async function release(id) {
       <select id="qs" aria-label="Качество"></select>
       <select id="sp" aria-label="Скорость">${[.75,1,1.25,1.5,2].map(s => `<option value="${s}"${s === +S.speed ? " selected" : ""}>${s}×</option>`).join("")}</select>
       <span class="dim" id="now"></span></div>
-    <div class="chips" id="chips"></div></div>
+    <div class="chips" id="chips"></div>
+    <div class="rate-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <span style="font-weight:600;font-size:14px">Личная оценка</span>
+        <div class="stars" id="stars">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="star${rec.rating === n ? " on" : ""}" data-r="${n}">${n}</button>`).join("")}</div>
+      </div>
+      <textarea class="note-inp" id="note" placeholder="Личная заметка о тайтле (сохраняется автоматически)…">${esc(rec.note || "")}</textarea>
+    </div></div>
     <div><h2 style="margin-top:0">Серии</h2><div class="eps" id="eps"></div></div></div>
     <div class="info"><img src="${esc(poster(r))}" alt=""><div><h1>${esc(title(r))}</h1>
     <div class="dim">${esc((r.name && r.name.english) || "")}</div><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
     <p>${esc(r.description || "")}</p>
+    <div id="frbox"></div>
     <p class="dim">Горячие клавиши: ←/→ перемотка 10 с, Пробел пауза, N/P серии, F полный экран, M звук.</p></div></div>`;
+
+  // Связанные релизы (франшиза)
+  api("/anime/franchises/release/" + encodeURIComponent(r.id)).then(frRaw => {
+    const arr = Array.isArray(frRaw) ? frRaw : (frRaw?.data || (frRaw ? [frRaw] : []));
+    const rels = [];
+    arr.forEach(f => (f.franchise_releases || []).forEach(fr => { if (fr.release) rels.push(fr.release); }));
+    if (rels.length > 1) {
+      $("#frbox").innerHTML = `<h2 style="margin-top:18px">Порядок просмотра / Франшиза</h2><div class="fr-list">${rels.map((rel, idx) =>
+        `<a class="fr-item${String(rel.id) === String(r.id) ? " cur" : ""}" href="#/release/${esc(rel.id)}">
+          <img src="${esc(poster(rel))}" alt="">
+          <div><div style="font-weight:600;font-size:14px">${idx + 1}. ${esc(title(rel))}</div>
+          <div class="dim" style="font-size:12px">${[rel.year, rel.type?.description, rel.episodes_total && rel.episodes_total + " эп."].filter(Boolean).join(" · ")}</div></div>
+        </a>`).join("")}</div>`;
+    }
+  }).catch(() => {});
+
+  $("#stars").onclick = e => {
+    const b = e.target.closest("[data-r]"); if (!b) return;
+    const val = +b.dataset.r;
+    const d = db[r.id] || {};
+    const nextVal = d.rating === val ? null : val;
+    upd(r, {rating: nextVal});
+    $("#stars").querySelectorAll(".star").forEach(s => s.classList.toggle("on", +s.dataset.r === nextVal));
+    toast(nextVal ? `Оценка: ${nextVal}/10 ★` : "Оценка снята");
+  };
+  $("#note").oninput = e => upd(r, {note: e.target.value});
 
   const v = $("#v"), fr = $("#fr"), list = $("#eps"), qs = $("#qs"), skip = $("#skip");
   const chips = () => {
