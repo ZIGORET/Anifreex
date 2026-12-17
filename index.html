@@ -138,14 +138,12 @@ let host = HOSTS[0], hls, cleanup = () => {}, deferredPrompt = null;
 const $ = s => document.querySelector(s), app = $("#app");
 document.getElementById("nm").textContent = APP_NAME;
 
-// Регистрация Service Worker для PWA
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });
 }
 
-// Кнопка установки приложения
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredPrompt = e;
@@ -538,11 +536,40 @@ function mylist(tab = "all") {
   $("#tabs").onclick = e => { const b = e.target.closest(".chip"); if (b) mylist(b.dataset.k); };
 }
 
-function playHls(v, url, at) {
+function playHls(v, url, at, onFatal) {
   if (hls) { hls.destroy(); hls = null; }
-  const go = () => { if (at) v.currentTime = at; v.play().catch(() => {}); };
-  if (window.Hls && Hls.isSupported()) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); hls.on(Hls.Events.MANIFEST_PARSED, go); }
-  else { v.src = url; v.addEventListener("loadedmetadata", go, {once: true}); }
+  const srcUrl = abs(url);
+  if (!srcUrl) { if (onFatal) onFatal(); return; }
+  let sought = false;
+  const go = () => {
+    if (at && !sought) { sought = true; try { v.currentTime = at; } catch (e) {} }
+    v.play().catch(() => {});
+  };
+  v.onerror = () => {
+    toast("Ошибка воспроизведения видео");
+    if (onFatal) onFatal();
+  };
+  if (window.Hls && Hls.isSupported()) {
+    hls = new Hls({enableWorker: true, lowLatencyMode: false});
+    hls.loadSource(srcUrl);
+    hls.attachMedia(v);
+    hls.on(Hls.Events.MANIFEST_PARSED, go);
+    hls.on(Hls.Events.ERROR, (_, data) => {
+      if (!data.fatal) return;
+      if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+        try { hls.startLoad(); } catch (e) { if (onFatal) onFatal(); }
+      } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+        try { hls.recoverMediaError(); } catch (e) { if (onFatal) onFatal(); }
+      } else {
+        hls.destroy();
+        hls = null;
+        if (onFatal) onFatal();
+      }
+    });
+  } else {
+    v.src = srcUrl;
+    v.addEventListener("loadedmetadata", go, {once: true});
+  }
 }
 
 async function release(id) {
@@ -552,12 +579,12 @@ async function release(id) {
   const eps = (r.episodes || []).filter(e => e.hls_480 || e.hls_720 || e.hls_1080 || e.rutube_id || e.youtube_id)
     .sort((a, b) => (a.ordinal ?? a.sort_order ?? 0) - (b.ordinal ?? b.sort_order ?? 0));
   const rec = db[r.id] || {};
-  let cur = Math.min(rec.ep || 0, Math.max(eps.length - 1, 0)), quality = rec.q || S.q, lastSave = 0;
+  let cur = Math.min(rec.ep || 0, Math.max(eps.length - 1, 0)), quality = S.q || rec.q || "hls_720", lastSave = 0;
   const tags = [r.year, r.season && r.season.description, r.type && r.type.description, r.age_rating && r.age_rating.label,
     r.episodes_total && r.episodes_total + " эп.", ...(r.genres || []).map(g => g.name)].filter(Boolean);
 
   app.innerHTML = `<div class="watch"><div>
-    <div class="stage"><video id="v" controls playsinline></video><iframe id="fr" allowfullscreen hidden></iframe><button class="btn pri" id="skip">Пропустить опенинг</button></div>
+    <div class="stage"><video id="v" controls playsinline preload="metadata"></video><iframe id="fr" allowfullscreen hidden></iframe><button class="btn pri" id="skip">Пропустить опенинг</button></div>
     <div class="bar"><button class="btn" id="prev">← Назад</button><button class="btn" id="next">Дальше →</button>
       <select id="qs" aria-label="Качество"></select>
       <select id="sp" aria-label="Скорость">${[.75,1,1.25,1.5,2].map(s => `<option value="${s}"${s === +S.speed ? " selected" : ""}>${s}×</option>`).join("")}</select>
@@ -622,17 +649,35 @@ async function release(id) {
   list.innerHTML = eps.map((e, i) => `<button class="ep" data-i="${i}">${esc(label(e, i))}</button>`).join("");
   const paintSeen = () => list.querySelectorAll(".ep").forEach((b, n) => { b.classList.toggle("on", n === cur); b.classList.toggle("seen", n < ((db[r.id] || {}).maxEp ?? -1)); });
 
-  function load(i, at) {
+  function load(i, at, tried = []) {
     cur = i; const e = eps[i];
     const opts = ["hls_1080", "hls_720", "hls_480"].filter(k => e[k]).map(k => [k, k.slice(4) + "p"]);
     if (e.rutube_id) opts.push(["rutube", "RuTube"]);
     if (e.youtube_id) opts.push(["youtube", "YouTube"]);
-    if (!opts.some(o => o[0] === quality)) quality = opts[0][0];
+    if (!opts.some(o => o[0] === quality && !tried.includes(o[0]))) {
+      const nextOpt = opts.find(o => !tried.includes(o[0])) || opts[0];
+      quality = nextOpt[0];
+    }
     qs.innerHTML = opts.map(([k, n]) => `<option value="${k}"${k === quality ? " selected" : ""}>${n}</option>`).join("");
     const emb = quality === "rutube" || quality === "youtube";
     v.hidden = emb; fr.hidden = !emb;
-    if (emb) { v.pause(); fr.src = quality === "rutube" ? "https://rutube.ru/play/embed/" + e.rutube_id : "https://www.youtube.com/embed/" + e.youtube_id; }
-    else { fr.src = "about:blank"; playHls(v, e[quality], at); v.playbackRate = +$("#sp").value; }
+    if (emb) {
+      if (hls) { hls.destroy(); hls = null; }
+      v.pause();
+      fr.src = quality === "rutube" ? "https://rutube.ru/play/embed/" + e.rutube_id : "https://www.youtube.com/embed/" + e.youtube_id;
+    } else {
+      fr.src = "about:blank";
+      playHls(v, e[quality], at, () => {
+        const nextTried = [...tried, quality];
+        const fallback = opts.find(o => !nextTried.includes(o[0]));
+        if (fallback) {
+          quality = fallback[0];
+          toast("Переключаю источник на " + fallback[1]);
+          load(cur, v.currentTime || at, nextTried);
+        }
+      });
+      v.playbackRate = +$("#sp").value;
+    }
     $("#now").textContent = label(e, i);
     const d = db[r.id] || {};
     upd(r, {ep: i, q: quality, maxEp: Math.max(d.maxEp ?? -1, i), ...(d.status ? {} : {status: "watching"})});
