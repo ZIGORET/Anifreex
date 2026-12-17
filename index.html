@@ -104,7 +104,7 @@ h2 button{margin-left:auto}
 
 <script>
 const APP_NAME = "anifreex";               // ← название сайта меняется здесь и в <title>
-const HOSTS = ["https://anilibria.top", "https://aniliberty.top"];
+const HOSTS = ["https://anilibria.top", "https://aniliberty.top", "https://api.anilibria.app"];
 const ST = {watching:"Смотрю", planned:"В планах", completed:"Просмотрено", postponed:"Отложено", dropped:"Брошено"};
 const COL = {watching:"#2fb877", planned:"#3b8def", completed:"#7a5cf0", postponed:"#e89a1e", dropped:"#e5484d"};
 let host = HOSTS[0], hls, cleanup = () => {};
@@ -145,14 +145,19 @@ $("#th").onclick = () => setTheme(document.documentElement.dataset.theme === "da
 setTheme(store.get("hk:theme") || "auto"); setAccent(S.accent);
 
 async function api(path) {
-  let err;
-  for (const h of [host, ...HOSTS.filter(x => x !== host)]) {
-    try { const r = await fetch(h + "/api/v1" + path); if (!r.ok) throw new Error("HTTP " + r.status); host = h; return await r.json(); }
-    catch (e) { err = e; }
-  }
-  throw err;
+  const get = async h => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+    try {
+      const r = await fetch(h + "/api/v1" + path, {signal: c.signal});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json(); host = h; return j;
+    } catch (e) { throw new Error(h.slice(8) + ": " + (e.name === "AbortError" ? "не отвечает" : e.message)); }
+    finally { clearTimeout(t); }
+  };
+  try { return await Promise.any(HOSTS.map(get)); }
+  catch (e) { throw new Error((e.errors || [e]).map(x => x.message).join("; ")); }
 }
-const fail = e => app.innerHTML = `<div class="msg">Не удалось связаться с API (${esc(e.message)}).<br>Проверьте интернет или откройте файл через локальный сервер / хостинг — браузер мог заблокировать запрос (CORS).</div>`;
+const fail = e => app.innerHTML = `<div class="msg">Не удалось загрузить аниме 😕<br>Попробуйте включить или выключить VPN и повторить.<br><br><button class="btn pri" onclick="location.reload()">Повторить</button><br><br><small>${esc(e.message)}</small></div>`;
 const skeleton = () => app.innerHTML = `<div class="grid">${'<div class="sk"></div>'.repeat(12)}</div>`;
 
 function card(x) {
