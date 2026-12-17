@@ -282,8 +282,17 @@ function mylist(tab = "all") {
 function playHls(v, url, at) {
   if (hls) { hls.destroy(); hls = null; }
   const go = () => { if (at) v.currentTime = at; v.play().catch(() => {}); };
-  if (window.Hls && Hls.isSupported()) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(v); hls.on(Hls.Events.MANIFEST_PARSED, go); }
-  else { v.src = url; v.addEventListener("loadedmetadata", go, {once: true}); }
+  const bad = t => { const n = $("#now"); if (n) n.textContent = "⚠ Видео не загрузилось: " + t; };
+  const viaHls = () => {
+    v.onerror = null;
+    if (!window.Hls || !Hls.isSupported()) return bad("браузер не поддерживает этот формат");
+    hls = new Hls(); hls.on(Hls.Events.MANIFEST_PARSED, go);
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) bad(d.details + " " + ((d.response && d.response.code) || "") + " " + new URL(url, location.href).host); });
+    hls.loadSource(url); hls.attachMedia(v);
+  };
+  // сначала родной плеер браузера: он не отправляет Origin сайта
+  if (v.canPlayType("application/vnd.apple.mpegurl")) { v.onloadedmetadata = go; v.onerror = viaHls; v.src = url; }
+  else viaHls();
 }
 
 async function release(id) {
