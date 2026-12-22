@@ -120,6 +120,56 @@ main{padding-bottom:190px}
 #cont[hidden]{display:none}#cont i{flex:0 0 48px;height:48px;border-radius:50%;background:center/cover}
 #cont div{flex:1;min-width:0;font-size:12px;color:var(--dim)}#cont b{display:block;color:var(--text);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cont a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}#cont button{border:0;background:none;cursor:pointer}
+/* --- liquid glass --- */
+.glass{background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 10px 32px #0003,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)}
+/* --- новый плеер / навигация серий --- */
+.pbar{display:flex;gap:8px;align-items:center;margin-top:12px;padding:8px;border-radius:20px;flex-wrap:wrap}
+.pbar select{border:0;background:color-mix(in srgb,var(--text) 8%,transparent);border-radius:12px;padding:11px 10px}
+.nb{min-width:46px;height:46px;border-radius:14px;border:0;background:color-mix(in srgb,var(--text) 8%,transparent);cursor:pointer;font-size:19px;display:grid;place-items:center;color:inherit}
+.nb:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 32%,transparent)}
+.nb:disabled{opacity:.3;cursor:default}
+.epick{flex:1;min-width:120px;height:46px;border-radius:14px;border:0;background:color-mix(in srgb,var(--text) 8%,transparent);cursor:pointer;font-weight:700;color:inherit;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
+.epick:hover{background:color-mix(in srgb,var(--acc) 24%,transparent)}
+.epick i{font-style:normal;color:var(--dim);transition:transform .2s}
+.epick.open i{transform:rotate(180deg)}
+.epanel{margin-top:10px;padding:12px;border-radius:20px}
+.epgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;max-height:300px;overflow:auto;scrollbar-width:thin}
+.epgrid .ep{position:relative;padding:11px 6px;text-align:center;border:0;border-radius:12px;background:color-mix(in srgb,var(--text) 7%,transparent);cursor:pointer;color:inherit;font-size:13px}
+.epgrid .ep:hover{background:color-mix(in srgb,var(--acc) 24%,transparent)}
+.epgrid .ep.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700}
+.epgrid .ep.seen::after{content:"✓";position:absolute;top:2px;right:5px;font-size:10px;opacity:.9}
+.nextcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;margin-top:12px;padding:12px 16px;border-radius:20px;cursor:pointer;transition:border-color .2s}
+.nextcard:hover{border-color:var(--acc)}
+.nextcard .ico{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.nextcard small{color:var(--dim);display:block;font-size:12px}
+.nextcard b{font-size:15px}
+.statbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.stmenu{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ib img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.prof .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.avpre{width:46px;height:46px;border-radius:50%;display:inline-grid;place-items:center;font-size:22px;overflow:hidden;background:linear-gradient(135deg,var(--acc),var(--acc2));vertical-align:middle}
+.avpre img{width:100%;height:100%;object-fit:cover}
+/* --- прозрачное стекло: нижняя панель и круглые кнопки --- */
+header{background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+header .ib{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent),0 6px 18px #0003}
+.tabs .pill,.tabs>a{background:color-mix(in srgb,var(--card) 46%,transparent);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid color-mix(in srgb,var(--text) 15%,transparent);box-shadow:0 14px 40px #0006,inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent)}
+.nb,.epick,#cont{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 8px 26px #0004,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)}
+#cont a{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0}
+.chip{background:color-mix(in srgb,var(--card) 52%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+/* --- планшеты --- */
+@media(min-width:641px) and (max-width:1024px){
+  main{max-width:860px;padding-left:22px;padding-right:22px}
+  .grid{gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,288px),1fr))}
+  .hero{min-height:300px}.hero img{width:132px}
+  .info img{width:118px}
+  .tabs{width:min(560px,calc(100% - 40px))}
+  .pbar{gap:10px}.nb{min-width:50px;height:50px}.epick{height:50px}
+  .card .p{flex:0 0 120px}
+}
+@media(min-width:641px) and (max-width:1024px) and (orientation:landscape){
+  .watch{grid-template-columns:1fr 300px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+}
 </style>
 </head>
 <body>
@@ -167,8 +217,9 @@ let tt;
 function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); }
 
 // ---------------------------------- настройки -----------------------------
-const S = {name:"Аниме-фан", avatar:"🦊", q:"720p", accent:"", ...(store.get("hk:set") || {})};
+const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", ...(store.get("hk:set") || {})};
 const saveS = () => store.set("hk:set", S);
+const avatarHTML = cls => `<div class="${cls}">${S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : esc(S.avatar)}</div>`;
 function setTheme(t){
   if (t === "auto") { try { localStorage.removeItem("hk:theme"); } catch(e){} } else store.set("hk:theme", t);
   const k = t === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
@@ -424,78 +475,110 @@ async function release(key){
   const tags = [v.year, md.anime_status || md.all_status, v.kind, v.eps ? v.eps + " эп." : "",
     ...((md.anime_genres || md.all_genres) || []).slice(0, 8)].filter(Boolean);
 
+  const epName = f => f.en == null ? "Смотреть" : "Серия " + f.en;
+  const seasonOf = f => seasonKeys().length > 1 && f.sn != null ? " · Сезон " + f.sn : "";
+
   app.innerHTML = `<div class="watch"><div>
     <div class="stage"><iframe id="fr" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe><div class="pmsg" id="pmsg">Выберите озвучку и серию</div></div>
-    <div class="bar"><button class="btn" id="prev">← Сер.</button><button class="btn" id="next">Сер. →</button>
-      <select id="ts" aria-label="Озвучка"></select><select id="qs" aria-label="Качество"></select>
-      <button class="btn" id="retryBtn">↻ Повтор</button><span class="dim" id="now"></span></div>
-    <div class="chips" id="chips"></div></div>
-    <div><h2 style="margin-top:0">Серии</h2><div id="seasons"></div><div class="eps" id="eps"></div></div></div>
+    <div class="pbar glass">
+      <button class="nb" id="prev" aria-label="Предыдущая серия" title="Предыдущая серия">‹</button>
+      <button class="epick" id="epick" aria-label="Выбрать серию"><span id="eplab">…</span><i>▾</i></button>
+      <button class="nb" id="next" aria-label="Следующая серия" title="Следующая серия">›</button>
+      <select id="ts" aria-label="Озвучка"></select>
+      <select id="qs" aria-label="Качество"></select>
+      <button class="nb" id="retryBtn" aria-label="Повторить" title="Повторить">↻</button>
+    </div>
+    <div class="epanel glass" id="epanel" hidden></div>
+    <button class="nextcard glass" id="nextcard" hidden><span class="ico">▶</span><div><small>Следующая серия</small><b id="nextlab"></b></div></button>
+    <div class="statbar">
+      <button class="chip glass" id="stbtn">+ В список</button>
+      <button class="chip glass" id="favbtn" style="--c:#e5484d">♡ В избранное</button>
+    </div>
+    <div class="stmenu" id="stmenu" hidden></div>
+    </div>
     <div class="info"><img src="${esc(v.posterUrl)}" alt=""><div><h1>${esc(v.title)}</h1>
       <div class="dim">${esc(md.title_en || g.main.title_orig || "")}</div>
       <div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       <p>${esc(v.desc)}</p>
-      <p class="dim">Озвучек: ${trs.length}${(md.anime_studios || []).length ? " · Студия: " + esc(md.anime_studios.join(", ")) : ""}${(md.countries || []).length ? " · " + esc(md.countries.join(", ")) : ""}</p></div></div>`;
+      <p class="dim">Озвучек: ${trs.length}${(md.anime_studios || []).length ? " · Студия: " + esc(md.anime_studios.join(", ")) : ""}${(md.countries || []).length ? " · " + esc(md.countries.join(", ")) : ""}</p></div></div></div>`;
 
   const fr = $("#fr"), pmsg = $("#pmsg"), ts = $("#ts"), qs = $("#qs");
+  const epanel = $("#epanel"), epick = $("#epick"), eplab = $("#eplab"), nextcard = $("#nextcard"), nextlab = $("#nextlab");
+  const sb = $("#stbtn"), fb = $("#favbtn"), sm = $("#stmenu");
   qs.innerHTML = QUAL.map(q => `<option${q === quality ? " selected" : ""}>${q}</option>`).join("");
   ts.innerHTML = trs.map((t, i) => `<option value="${i}">${esc(t.title)}</option>`).join("");
 
+  const watched = i => i <= ((db[g.key] || {}).maxEp ?? -1);
   function play(url){ fr.src = withQuality(url, quality); pmsg.style.display = "none"; }
-  function paintSeen(){
-    const d = db[g.key] || {};
-    document.querySelectorAll("#eps .ep").forEach(b => {
-      b.classList.toggle("on", +b.dataset.i === idx);
-      b.classList.toggle("seen", b.dataset.i !== "" && +b.dataset.i < idx);
-    });
+
+  function renderPanel(){
     const sk = seasonKeys();
-    document.querySelectorAll("#seasons [data-si]").forEach(b => b.classList.toggle("on", +b.dataset.si === si));
+    epanel.innerHTML =
+      (sk.length > 1 ? `<div class="chips" style="margin-bottom:10px">${sk.map((k, i) => `<button class="chip${i === si ? " on" : ""}" data-si="${i}">Сезон ${esc(k)}</button>`).join("")}</div>` : "")
+      + (flat.length
+        ? `<div class="epgrid">${flat.map((f, i) => `<button class="ep${i === idx ? " on" : ""}${watched(i) ? " seen" : ""}" data-i="${i}">${f.en == null ? "▶" : esc(f.en)}</button>`).join("")}</div>`
+        : '<div class="msg">Для этой озвучки нет доступных серий.</div>');
   }
-  function renderEps(){
-    const sk = seasonKeys(), sd = $("#seasons"), eb = $("#eps");
-    sd.innerHTML = sk.length > 1 ? `<div class="chips" style="margin-bottom:10px">${sk.map((k, i) => `<button class="chip${i === si ? " on" : ""}" data-si="${i}">Сезон ${esc(k)}</button>`).join("")}</div>` : "";
-    sd.onclick = e => { const b = e.target.closest("[data-si]"); if (b){ si = +b.dataset.si; const off = flat.findIndex(x => x.sn === sk[si]); if (off >= 0) load(off); renderEps(); } };
-    const sn = sk[si];
-    const items = flat.map((f, i) => ({f, i})).filter(x => x.f.sn === sn || sk.length === 0);
-    eb.innerHTML = items.length
-      ? items.map(x => `<button class="ep" data-i="${x.i}">${x.f.en == null ? "▶ Смотреть" : "Серия " + esc(x.f.en)}</button>`).join("")
-      : '<div class="msg">Для этой озвучки нет доступных серий.</div>';
-    eb.onclick = e => { const b = e.target.closest(".ep"); if (b) load(+b.dataset.i); };
-    paintSeen();
+  epanel.onclick = e => {
+    const s = e.target.closest("[data-si]");
+    if (s){ si = +s.dataset.si; const off = flat.findIndex(x => x.sn === seasonKeys()[si]); if (off >= 0) load(off); renderPanel(); return; }
+    const b = e.target.closest(".ep"); if (b){ load(+b.dataset.i); closePanel(); }
+  };
+  function openPanel(){ renderPanel(); epanel.hidden = false; epick.classList.add("open"); }
+  function closePanel(){ epanel.hidden = true; epick.classList.remove("open"); }
+  epick.onclick = () => { epanel.hidden ? openPanel() : closePanel(); };
+
+  function paintStatus(){
+    const d = db[g.key] || {};
+    sb.textContent = d.status ? "● " + ST[d.status] : "+ В список";
+    sb.classList.toggle("on", !!d.status);
+    if (d.status) sb.style.setProperty("--c", COL[d.status]);
+    fb.textContent = d.fav ? "♥ В избранном" : "♡ В избранное";
+    fb.classList.toggle("on", !!d.fav);
+  }
+  sb.onclick = () => {
+    if (!sm.hidden){ sm.hidden = true; return; }
+    const st = (db[g.key] || {}).status;
+    sm.innerHTML = Object.entries(ST).map(([k, n]) => `<button class="chip${st === k ? " on" : ""}" style="--c:${COL[k]}" data-s="${k}">${n}</button>`).join("");
+    sm.hidden = false;
+  };
+  sm.onclick = e => {
+    const b = e.target.closest("[data-s]"); if (!b) return;
+    const d = db[g.key] || {}, s = d.status === b.dataset.s ? null : b.dataset.s;
+    saveItem(g, {status: s}); toast(s ? "Список: " + ST[s] : "Убрано из списка");
+    sm.hidden = true; paintStatus();
+  };
+  fb.onclick = () => { const d = db[g.key] || {}; saveItem(g, {fav: !d.fav}); toast(d.fav ? "Убрано из избранного" : "Добавлено в избранное"); paintStatus(); };
+
+  function sync(){
+    const f = flat[idx];
+    eplab.textContent = f ? epName(f) + seasonOf(f) : "Нет серий";
+    $("#prev").disabled = idx <= 0;
+    $("#next").disabled = idx >= flat.length - 1;
+    const nx = flat[idx + 1];
+    if (nx){ nextlab.textContent = epName(nx) + seasonOf(nx); nextcard.hidden = false; }
+    else nextcard.hidden = true;
+    if (!epanel.hidden) renderPanel();
   }
   function load(i){
     if (i < 0 || i >= flat.length) return;
     idx = i;
-    const f = flat[i];
-    play(f.url);
-    const sk = seasonKeys();
-    const seasonLabel = sk.length > 1 && f.sn != null ? " · Сезон " + f.sn : "";
-    $("#now").textContent = cur().title + seasonLabel + (f.en == null ? "" : " · Серия " + f.en);
+    play(flat[i].url);
     const d = db[g.key] || {};
-    saveItem(g, {ep: i, q: quality, maxEp: Math.max(d.maxEp ?? -1, i), status: d.status || "watching"});
-    renderEps();
+    saveItem(g, {ep: i, q: quality, maxEp: Math.max(d.maxEp ?? -1, i)});
+    sync();
   }
-  function chips(){
-    const d = db[g.key] || {};
-    $("#chips").innerHTML = Object.entries(ST).map(([k, n]) => `<button class="chip${d.status === k ? " on" : ""}" style="--c:${COL[k]}" data-s="${k}">${n}</button>`).join("")
-      + `<button class="chip${d.fav ? " on" : ""}" style="--c:#e5484d" data-f="1">♥ Избранное</button>`;
-  }
-  $("#chips").onclick = e => {
-    const b = e.target.closest(".chip"); if (!b) return;
-    const d = db[g.key] || {};
-    if (b.dataset.f){ saveItem(g, {fav: !d.fav}); toast(d.fav ? "Убрано из избранного" : "Добавлено в избранное"); }
-    else { const s = d.status === b.dataset.s ? null : b.dataset.s; saveItem(g, {status: s}); toast(s ? "Список: " + ST[s] : "Убрано из списка"); }
-    chips();
-  };
-  ts.onchange = e => { ti = +e.target.value; si = 0; flat = buildFlat(); idx = 0; renderEps(); load(0); };
+
+  nextcard.onclick = () => load(idx + 1);
+  ts.onchange = e => { ti = +e.target.value; si = 0; flat = buildFlat(); idx = 0; closePanel(); load(0); };
   qs.onchange = e => { quality = e.target.value; if (pmsg.style.display === "none") play(flat[idx].url); };
-  $("#retryBtn").onclick = () => load(idx);
+  $("#retryBtn").onclick = () => { pmsg.style.display = "none"; fr.src = withQuality(flat[idx].url, quality) + (fr.src.includes("?") ? "&" : "?") + "r=" + Date.now(); };
   $("#prev").onclick = () => load(idx - 1);
   $("#next").onclick = () => load(idx + 1);
 
   saveItem(g, {});
-  chips(); renderEps();
-  if (flat.length) load(idx); else pmsg.textContent = "Для этого релиза нет доступных серий (возможно, заблокирован правообладателем).";
+  paintStatus(); sync();
+  if (flat.length) load(idx); else { eplab.textContent = "Нет серий"; pmsg.textContent = "Для этого релиза нет доступных серий (возможно, заблокирован правообладателем)."; }
 }
 
 // ---------------------------------- списки --------------------------------
@@ -517,7 +600,7 @@ function profile(){
   const eps = all.reduce((n, d) => n + (d.maxEp != null ? d.maxEp + 1 : 0), 0);
   const total = all.filter(d => d.status).length, fav = all.filter(d => d.fav);
   const row = (k, name, l) => l.length ? `<h2>${name} <a class="btn" href="#/list/${k}">Все ${l.length}</a></h2><div class="hs">${[...l].sort((a, b) => b.ts - a.ts).slice(0, 12).map(d => cardEl(d)).join("")}</div>` : "";
-  app.innerHTML = `<section class="prof"><div class="av">${esc(S.avatar)}</div><div><h1>${esc(S.name)}</h1>
+  app.innerHTML = `<section class="prof">${avatarHTML("av")}<div><h1>${esc(S.name)}</h1>
     <div class="dim">${total} в списках · ${eps} серий просмотрено · ${fav.length} в избранном</div></div><a class="btn" style="margin-left:auto" href="#/settings">Изменить</a></section>
     <div class="stats">${Object.entries(ST).map(([k, n]) => `<a class="stat" href="#/list/${k}" style="--c:${COL[k]}"><b>${by(k).length}</b><span>${n}</span></a>`).join("")}</div>`
     + (total || fav.length ? Object.entries(ST).map(([k, n]) => row(k, n, by(k))).join("") + row("fav", "♥ Избранное", fav)
@@ -531,12 +614,14 @@ function settings(){
   const seg = (n, o, v) => `<div class="chips" data-seg="${n}">${o.map(([k, l]) => `<button class="chip${String(v) === String(k) ? " on" : ""}" data-v="${k}">${l}</button>`).join("")}</div>`;
   app.innerHTML = `<h2 style="margin-top:0">Настройки</h2>
   <div class="panel">${row("Имя", `<input class="inp" id="nm2" value="${esc(S.name)}" maxlength="24" aria-label="Имя">`)}
-    ${row("Аватар", seg("avatar", ["🦊", "🐱", "🐺", "🐼", "🦉", "🌸"].map(a => [a, a]), S.avatar))}</div>
+    ${row("Аватар", `${avatarHTML("avpre")}<button class="btn" id="avup">Загрузить фото</button>${S.avatarImg ? '<button class="btn" id="avrm">Убрать фото</button>' : ""}`)}
+    ${row("Или значок", seg("avatar", ["🦊", "🐱", "🐺", "🐼", "🦉", "🌸", "🐧", "🐸"].map(a => [a, a]), S.avatar))}</div>
   <div class="panel">${row("Тема", seg("theme", [["auto", "Авто"], ["dark", "Тёмная"], ["light", "Светлая"]], th))}
     ${row("Цвет", `<div class="chips" data-seg="accent">${sw.map(c => `<button class="sw${S.accent === c ? " on" : ""}" data-v="${c}" aria-label="Цвет" style="background:${c || "linear-gradient(135deg,#8b6cff,#ff8fab)"}"></button>`).join("")}</div>`)}</div>
   <div class="panel">${row("Качество", seg("q", QUAL.map(q => [q, q]), S.q))}</div>
   <div class="panel">${row("Данные", '<button class="btn" id="exp">Экспорт</button> <button class="btn" id="imp">Импорт</button> <button class="btn" id="clr">Очистить</button>')}</div>
   <input type="file" id="file" accept="application/json" hidden>
+  <input type="file" id="avfile" accept="image/*" hidden>
   <p class="dim">${esc(APP_NAME)}: данные берутся из KODIK (только официальные русские озвучки). Списки и настройки хранятся только в этом браузере.</p>`;
   $("#nm2").oninput = e => { S.name = e.target.value.trim() || "Аниме-фан"; saveS(); };
   app.onclick = e => {
@@ -544,9 +629,17 @@ function settings(){
     const n = g.dataset.seg, v = b.dataset.v;
     if (n === "theme") setTheme(v);
     else if (n === "accent") { S.accent = v; setAccent(v); }
-    else S[n] = v;
+    else { S[n] = v; if (n === "avatar") S.avatarImg = ""; }
     saveS(); settings();
   };
+  $("#avup").onclick = () => $("#avfile").click();
+  $("#avfile").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { S.avatarImg = r.result; saveS(); toast("Фото профиля обновлено"); settings(); };
+    r.readAsDataURL(f);
+  };
+  const avrm = $("#avrm"); if (avrm) avrm.onclick = () => { S.avatarImg = ""; saveS(); settings(); };
   $("#exp").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify({db, S}, null, 1)], {type: "application/json"}));
@@ -596,7 +689,7 @@ function route(){
   else if (page === "profile") profile();
   else if (page === "settings") settings();
   else home();
-  $("#ava").textContent = S.avatar;
+  $("#ava").innerHTML = S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : esc(S.avatar);
   bar(page === "home" || page === "list");
   window.scrollTo(0, 0);
 }
