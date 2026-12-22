@@ -585,7 +585,7 @@ function route(){
   cleanup(); cleanup = () => {};
   app.onclick = null;
   const h = location.hash || "#/";
-  const rm = h.match(/^#\/release\/(.+)$/), sm = h.match(/^#\/search\/(.+)$/), lm = h.match(/^#\/list\/?(\w*)$/), cm = h.match(/^#\/catalog(?:\/([^/]*)\/([^/]*))?$/);
+  const rm = h.match(/^#\/release\/(.+)$/), sm = h.match(/^#\/search(?:\/(.*))?$/), lm = h.match(/^#\/list\/?(\w*)$/), cm = h.match(/^#\/catalog(?:\/([^/]*)\/([^/]*))?$/);
   const page = rm ? "" : sm ? "search" : lm ? "list" : h === "#/profile" ? "profile" : h === "#/settings" ? "settings" : cm ? "catalog" : "home";
   document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.n === page));
   document.title = APP_NAME + " — аниме онлайн";
