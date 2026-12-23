@@ -1,0 +1,25 @@
+{
+  "name": "anifreex — аниме онлайн",
+  "short_name": "anifreex",
+  "description": "Аниме онлайн с русской озвучкой: поиск, каталог с фильтрами, сезоны, свои списки и профиль.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0a0c16",
+  "theme_color": "#0a0c16",
+  "categories": ["entertainment", "video"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Поиск аниме", "url": "./#/search" },
+    { "name": "Каталог", "url": "./#/catalog" },
+    { "name": "Мои списки", "url": "./#/list" }
+  ]
+}
