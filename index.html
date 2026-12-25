@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="anifreex">
 <meta name="description" content="Аниме онлайн с русской озвучкой: поиск, каталог, сезоны, свои списки.">
-<script>try{var _s=JSON.parse(localStorage.getItem("hk:set"))||{};document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("hk:theme"))||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(_s.dens)document.documentElement.dataset.dens=_s.dens}catch(e){}</script>
+<script>try{var _s=JSON.parse(localStorage.getItem("hk:set"))||{};document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("hk:theme"))||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(_s.dens)document.documentElement.dataset.dens=_s.dens;if(_s.glass===false)document.documentElement.dataset.glass="off"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -27,10 +27,10 @@ body{margin:0;color:var(--text);font:400 15px/1.55 var(--font);background:radial
 a{color:inherit;text-decoration:none}
 button,select,input{font:inherit;color:var(--text)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .logo{font:800 18px var(--head);display:flex;align-items:center;gap:8px}
 .logo i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2))}
-.tabs{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 24px));display:flex;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px #0004}
+.tabs{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 24px));display:flex;padding:6px;border-radius:26px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 10px 30px #0004}
 .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:20px;color:var(--dim);font-size:11px;font-weight:500;transition:background .2s,color .2s}
 .tabs a.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .sf{display:flex;gap:8px;margin-bottom:14px}
@@ -120,6 +120,7 @@ main{padding-bottom:190px}
 .pills{display:flex;gap:4px;padding:6px;margin-bottom:18px;border-radius:999px;background:var(--card);overflow-x:auto;scrollbar-width:none}
 .pills a,.pills button{flex:1 0 auto;text-align:center;border:0;background:none;padding:8px 16px;border-radius:999px;color:var(--dim);font-weight:500;cursor:pointer}
 .pills .on{background:color-mix(in srgb,var(--acc) 28%,transparent);color:var(--text)}
+.pills.ovf{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
 .tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;color:var(--dim)}
 .tools select{background:var(--card);border:0;border-radius:999px;padding:10px 16px}
 .tabs{gap:10px;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;width:min(440px,calc(100% - 24px))}
@@ -132,7 +133,7 @@ main{padding-bottom:190px}
 #cont div{flex:1;min-width:0;font-size:12px;color:var(--dim)}#cont b{display:block;color:var(--text);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cont a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}#cont button{border:0;background:none;cursor:pointer}
 /* --- liquid glass --- */
-.glass{background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 10px 32px #0003,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)}
+.glass{background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 10px 32px #0003,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)}
 /* --- новый плеер / навигация серий --- */
 .pbar{display:flex;gap:8px;align-items:center;margin-top:12px;padding:8px;border-radius:20px;flex-wrap:wrap}
 .pbar select{border:0;background:color-mix(in srgb,var(--text) 8%,transparent);border-radius:12px;padding:11px 10px}
@@ -161,15 +162,15 @@ main{padding-bottom:190px}
 .avpre{width:46px;height:46px;border-radius:50%;display:inline-grid;place-items:center;font-size:22px;overflow:hidden;background:linear-gradient(135deg,var(--acc),var(--acc2));vertical-align:middle}
 .avpre img{width:100%;height:100%;object-fit:cover}
 /* --- прозрачное стекло: нижняя панель и круглые кнопки --- */
-header{background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
-header .ib{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent),0 6px 18px #0003}
-.tabs .pill,.tabs>a{background:color-mix(in srgb,var(--card) 46%,transparent);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid color-mix(in srgb,var(--text) 15%,transparent);box-shadow:0 14px 40px #0006,inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent)}
-.nb,.epick,#cont{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 8px 26px #0004,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)}
+header{background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+header .ib{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent),0 6px 18px #0003}
+.tabs .pill,.tabs>a{background:color-mix(in srgb,var(--card) 46%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--text) 15%,transparent);box-shadow:0 14px 40px #0006,inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent)}
+.nb,.epick,#cont{background:color-mix(in srgb,var(--card) 50%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 8px 26px #0004,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)}
 #cont a{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0}
-.chip{background:color-mix(in srgb,var(--card) 52%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.chip{background:color-mix(in srgb,var(--card) 52%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
 .filters label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--dim);font-weight:600}
-.filters select,.filters input{padding:10px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.filters select,.filters input{padding:10px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .filters .grow{flex:1;min-width:180px}
 /* --- планшеты --- */
 @media(min-width:641px) and (max-width:1024px){
@@ -193,7 +194,7 @@ html[data-dens="4"] .hs .card{flex:0 0 110px}
 /* --- единый стиль стекла --- */
 .panel,.prof,.stat,.btn,.inp,.bar select,.tools select,.pills,.tags span,.ep,.nextcard{
   background:color-mix(in srgb,var(--card) 54%,transparent);
-  backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   border:1px solid color-mix(in srgb,var(--text) 12%,transparent);
 }
 .stat{border-top:3px solid var(--c)}
@@ -207,18 +208,44 @@ html[data-dens="4"] .hs .card{flex:0 0 110px}
 #ava img,.av img,.avpre img{width:100%;height:100%;display:block}
 /* --- прогресс просмотра --- */
 .prog{margin-top:10px;padding:10px 14px;border-radius:16px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--dim);
-  background:color-mix(in srgb,var(--card) 52%,transparent);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+  background:color-mix(in srgb,var(--card) 52%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
 .prog[hidden]{display:none}
 .prog .track{flex:1;height:6px;border-radius:999px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;min-width:60px}
 .prog .track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
 .prog b{color:var(--text);font-weight:600}
 .tg{cursor:pointer}
-/* --- обложки: ленивая загрузка картинкой --- */
-.card .p{position:relative;background:var(--card)}
-.card .p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;display:block}
-.card .p::after,.bd,.fv{z-index:1}
-.info img{background:var(--card)}
-#cont i{background:var(--card) center/cover}
+/* --- обложки: место резервируется заранее, без «прыжков»; скелетоны той же формы --- */
+.card .p{background:var(--card)}
+.card .p .pi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:0;transition:opacity .3s ease}
+.card .p .pi.ld{opacity:1}
+.info img{aspect-ratio:2/3;height:auto;object-fit:cover;background:var(--card)}
+.card{content-visibility:auto;contain-intrinsic-size:auto 162px}
+.sk-card{display:flex;gap:16px;min-height:162px}
+.sk-p{flex:0 0 108px;aspect-ratio:2/3;border-radius:18px;background:linear-gradient(100deg,var(--card) 30%,var(--line) 50%,var(--card) 70%) 0 0/200% 100%;animation:sh 1.2s linear infinite}
+.sk-m{flex:1;min-width:0;display:grid;gap:10px;align-content:start;padding-top:8px}
+.sk-m i{display:block;height:12px;border-radius:6px;background:var(--line)}
+.sk-m i:nth-child(1){width:70%;height:16px}.sk-m i:nth-child(2){width:45%}.sk-m i:nth-child(3){width:92%}.sk-m i:nth-child(4){width:80%}
+@media(prefers-reduced-motion:reduce){.sk-p{animation:none}.card .p .pi{transition:none}}
+/* --- прогресс на карточке --- */
+.cprog{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0008;z-index:1;border-radius:0 0 18px 18px;overflow:hidden}
+.cprog i{display:block;height:100%;background:var(--acc)}
+/* --- стеклянный вид выключен: сплошные поверхности, без размытия --- */
+html[data-glass="off"] *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-glass="off"] body{background:var(--bg)!important}
+html[data-glass="off"] header{background:var(--bg)!important;box-shadow:none!important}
+html[data-glass="off"] .tabs .pill,html[data-glass="off"] .tabs>a,html[data-glass="off"] .nb,html[data-glass="off"] .epick,
+html[data-glass="off"] #cont,html[data-glass="off"] .glass,html[data-glass="off"] .chip,html[data-glass="off"] .panel,
+html[data-glass="off"] .prof,html[data-glass="off"] .stat,html[data-glass="off"] .btn,html[data-glass="off"] .inp,
+html[data-glass="off"] .pills,html[data-glass="off"] .tags span,html[data-glass="off"] .ep,html[data-glass="off"] .nextcard,
+html[data-glass="off"] .filters select,html[data-glass="off"] .filters input,html[data-glass="off"] header .ib,
+html[data-glass="off"] .bar select,html[data-glass="off"] .tools select{background:var(--card)!important;box-shadow:none!important}
+html[data-glass="off"] .tabs{box-shadow:none!important}
+/* --- страница настроек: простая плоская разметка без размытия --- */
+html.pg-settings *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.pg-settings body{background:var(--bg)}
+html.pg-settings header{background:var(--bg)!important;box-shadow:none!important}
+html.pg-settings .panel{background:var(--card)!important;box-shadow:none}
+html.pg-settings .chip{background:var(--card)!important;box-shadow:none}
 </style>
 </head>
 <body>
@@ -256,6 +283,7 @@ const VOICES = [["", "Любая"], ["AniLibria", "AniLibria"], ["AniDUB", "AniD
 const $ = s => document.querySelector(s), app = $("#app");
 document.getElementById("nm").textContent = APP_NAME;
 
+const plur = (n, one, few, many) => { const a = n % 10, b = n % 100; return n + " " + (a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many); };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const numSort = (a, b) => (+a || 0) - (+b || 0);
 const store = {
@@ -267,7 +295,7 @@ let tt;
 function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); }
 
 // ---------------------------------- настройки -----------------------------
-const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, ...(store.get("hk:set") || {})};
+const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, ...(store.get("hk:set") || {})};
 const saveS = () => store.set("hk:set", S);
 const avatarHTML = cls => `<div class="${cls}">${S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : esc(S.avatar)}</div>`;
 const THEMES = ["dark", "light", "amoled"];
@@ -286,8 +314,9 @@ function setAccent(c){
   else { st.removeProperty("--acc"); st.removeProperty("--acc2"); }
 }
 function setDens(v){ const r = document.documentElement; if (v) r.dataset.dens = v; else delete r.dataset.dens; }
+function setGlass(on){ const r = document.documentElement; if (on) delete r.dataset.glass; else r.dataset.glass = "off"; }
 $("#th").onclick = () => { const cur = document.documentElement.dataset.theme || "dark"; setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]); };
-setTheme(store.get("hk:theme") || "auto"); setAccent(S.accent); setDens(S.dens);
+setTheme(store.get("hk:theme") || "auto"); setAccent(S.accent); setDens(S.dens); setGlass(S.glass !== false);
 
 // ---------------------------------- токен KODIK ---------------------------
 function decryptToken(tkn){
@@ -324,10 +353,21 @@ async function getToken(force){
   }
   throw new Error("Не удалось получить рабочий токен KODIK. Попробуйте позже или включите/выключите VPN.");
 }
-async function kodikRequest(endpoint, params, retry = true){
+// Кэш ответов KODIK на 5 минут + объединение одинаковых запросов в полёте (меньше нагрузки и лимитов)
+const KCACHE = new Map(), KTTL = 5 * 60 * 1000;
+function kodikRequest(endpoint, params, retry = true){
+  const key = endpoint + "?" + JSON.stringify(Object.entries(params).sort());
+  const hit = KCACHE.get(key);
+  if (hit && Date.now() - hit.t < KTTL) return hit.p;
+  const p = kodikRequestRaw(endpoint, params, retry).catch(e => { KCACHE.delete(key); throw e; });
+  KCACHE.set(key, {t: Date.now(), p});
+  if (KCACHE.size > 80) KCACHE.delete(KCACHE.keys().next().value);
+  return p;
+}
+async function kodikRequestRaw(endpoint, params, retry = true){
   const body = new URLSearchParams({token: await getToken(), ...params});
   const data = await (await fetch(`${API_BASE}/${endpoint}`, {method:"POST", body})).json();
-  if (data.error && /токен/i.test(data.error) && retry) { await getToken(true); return kodikRequest(endpoint, params, false); }
+  if (data.error && /токен/i.test(data.error) && retry) { await getToken(true); return kodikRequestRaw(endpoint, params, false); }
   if (data.error) throw new Error(data.error);
   return data;
 }
@@ -378,11 +418,16 @@ function vm(g){
     voices: g.items.map(x => (x.translation || {}).title).filter(Boolean)
   };
 }
+let _dbT = 0;
+const persistDb = () => { clearTimeout(_dbT); _dbT = setTimeout(() => store.set("hk:db", db), 250); };
+const flushDb = () => { clearTimeout(_dbT); store.set("hk:db", db); };
+addEventListener("pagehide", flushDb);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushDb(); });
 function saveItem(g, patch){
   const v = vm(g);
   db[g.key] = {...(db[g.key] || {}), key: g.key, shikimoriId: g.main.shikimori_id || null,
     title: v.title, posterUrl: v.posterUrl, year: v.year, eps: v.eps, desc: String(v.desc || "").slice(0, 200), ts: Date.now(), ...patch};
-  store.set("hk:db", db);
+  persistDb();
   return db[g.key];
 }
 
@@ -408,14 +453,25 @@ const cursorOf = url => { try { return new URL(url).searchParams.get("next") || 
 
 // ---------------------------------- вью-хелперы ---------------------------
 function kindLabel(t){ return {"anime-serial":"ТВ","anime":"Фильм"}[t] || "Аниме"; }
-const skeleton = () => app.innerHTML = `<div class="grid">${'<div class="sk"></div>'.repeat(8)}</div>`;
+const skeleton = () => app.innerHTML = `<div class="grid">${skCards(8)}</div>`;
 const fail = e => app.innerHTML = `<div class="msg">Не удалось загрузить аниме 😕<br>Попробуйте включить или выключить VPN и повторить.<br><br><button class="btn pri" onclick="location.reload()">Повторить</button><br><br><small>${esc(e.message)}</small></div>`;
 
+// Постер: для Shikimori берём сжатую версию (preview), при ошибке — оригинал
+const SHIKI_FULL = /^https?:\/\/(?:shikimori\.(?:one|me)|shiki\.one)\/system\/animes\/original\//;
+const posterOf = u => {
+  const full = u ? (String(u).startsWith("//") ? "https:" + u : String(u)) : "";
+  return {src: SHIKI_FULL.test(full) ? full.replace("/original/", "/preview/") : full, full};
+};
+const posterImg = (u, cls = "pi") => {
+  const p = posterOf(u);
+  return p.src ? `<img class="${cls}" src="${esc(p.src)}" data-full="${esc(p.full)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ld')" onerror="if(this.dataset.full&&this.src!==this.dataset.full){this.src=this.dataset.full}else{this.remove()}">` : "";
+};
+const skCards = n => Array.from({length: n}, () => '<div class="sk-card"><div class="sk-p"></div><div class="sk-m"><i></i><i></i><i></i><i></i></div></div>').join("");
 function cardEl(o){
   const sub = [o.rating ? "★ " + (+o.rating).toFixed(2) : "", o.year, o.kind, o.eps ? o.eps + " эп." : ""].filter(Boolean).join(" · ");
   const d = db[o.key] || {};
-  const pic = o.posterUrl ? `<img src="${esc(o.posterUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
-  return `<a class="card" href="#/release/${esc(o.key)}"><div class="p">${pic}
+  const pct = (o.eps && d.maxEp != null) ? Math.min(100, Math.round((d.maxEp + 1) / o.eps * 100)) : 0;
+  return `<a class="card" href="#/release/${esc(o.key)}"><div class="p">${posterImg(o.posterUrl)}${pct ? `<div class="cprog" aria-label="Просмотрено ${pct}%"><i style="width:${pct}%"></i></div>` : ""}
     ${d.status ? `<span class="bd" style="background:${COL[d.status]}">${ST[d.status]}</span>` : ""}${d.fav ? '<span class="fv">♥</span>' : ""}</div>
     <div class="m"><div class="t">${esc(o.title)}</div><div class="s">${esc(sub)}</div><div class="d">${esc(o.desc || "")}</div></div></a>`;
 }
@@ -452,9 +508,9 @@ async function home(){
       gs = sample(g.slice(0, 54), 24);
     }
     if (location.hash !== here) return;
-    const rndBtn = S.rnd !== false ? '<button class="chip glass" id="rnd">🎲 Случайное</button>' : "";
-    app.innerHTML = `<div class="pills"><button class="${homeTab === "top" ? "on" : ""}" data-t="top">🏆 Топ</button><button class="${homeTab === "new" ? "on" : ""}" data-t="new">🆕 Новинки</button></div>`
-      + (rndBtn ? `<div class="tools" style="justify-content:flex-end">${rndBtn}</div>` : "")
+    const rndBtn = S.rnd !== false ? '<button class="btn" id="rnd">🎲 Случайное</button>' : "";
+    app.innerHTML = `<div class="pills"><button class="${homeTab === "top" ? "on" : ""}" data-t="top">🏆 Топ</button><button class="${homeTab === "new" ? "on" : ""}" data-t="new">🆕 Новинки</button></div>
+      <div class="tools"><span>${plur(gs.length, "тайтл", "тайтла", "тайтлов")} · KODIK, только русская озвучка</span>${rndBtn}</div>`
       + (gs.length ? grid(gs) : '<div class="msg">Ничего не найдено.</div>');
     app.querySelectorAll(".pills [data-t]").forEach(b => b.onclick = () => { homeTab = b.dataset.t; home(); });
     const rnd = $("#rnd"); if (rnd) rnd.onclick = () => { if (!gs.length) return; location.hash = "#/release/" + gs[Math.floor(Math.random() * gs.length)].key; };
@@ -537,7 +593,7 @@ async function search(q = ""){
   }
   hist = [q, ...hist.filter(h => h !== q)].slice(0, 8); store.set("hk:hist", hist);
   const here = location.hash;
-  res.innerHTML = '<div class="grid">' + '<div class="sk"></div>'.repeat(8) + '</div>';
+  res.innerHTML = '<div class="grid">' + skCards(8) + '</div>';
   try {
     const data = await apiSearch({title: q, limit: 36});
     if (location.hash !== here) return;
@@ -613,7 +669,7 @@ async function release(key){
     </div>
     <div class="stmenu" id="stmenu" hidden></div>
     </div>
-    <div class="info"><img src="${esc(v.posterUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div><h1>${esc(v.title)}</h1>
+    <div class="info">${posterImg(v.posterUrl, "info-pi")}<div><h1>${esc(v.title)}</h1>
       <div class="dim">${esc(md.title_en || g.main.title_orig || "")}</div>
       <div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
       <p>${esc(v.desc)}</p>
@@ -698,8 +754,8 @@ async function release(key){
 
   nextcard.onclick = () => load(idx + 1);
   ts.onchange = e => { ti = +e.target.value; si = 0; flat = buildFlat(); idx = 0; closePanel(); saveItem(g, {voice: (cur().it.translation || {}).id}); load(0); };
-  qs.onchange = e => { quality = e.target.value; saveItem(g, {q: quality}); if (pmsg.style.display === "none") play(flat[idx].url); };
-  $("#retryBtn").onclick = () => { pmsg.style.display = "none"; fr.src = withQuality(flat[idx].url, quality) + (fr.src.includes("?") ? "&" : "?") + "r=" + Date.now(); };
+  qs.onchange = e => { quality = e.target.value; saveItem(g, {q: quality}); if (pmsg.style.display === "none" && flat[idx]) play(flat[idx].url); };
+  $("#retryBtn").onclick = () => { if (!flat[idx]) return; pmsg.style.display = "none"; fr.src = withQuality(flat[idx].url, quality) + (fr.src.includes("?") ? "&" : "?") + "r=" + Date.now(); };
   $("#prev").onclick = () => load(idx - 1);
   $("#next").onclick = () => load(idx + 1);
 
@@ -770,7 +826,12 @@ function mylist(tab = "all"){
     <div class="tools"><span>${l.length} всего</span><select id="so" aria-label="Сортировка"><option value="">По добавлению</option><option value="1"${byName ? " selected" : ""}>По названию</option></select></div>`
     + (l.length ? gridRecs(l) : '<div class="msg">Здесь пока пусто. Откройте любое аниме и добавьте его в список.</div>');
   $("#so").onchange = e => { byName = !!e.target.value; mylist(tab); };
-  const on = app.querySelector(".pills .on"); if (on) on.parentElement.scrollLeft = on.offsetLeft - 80;
+  const pl = app.querySelector(".pills");
+  if (pl){
+    const on = pl.querySelector(".on");
+    if (on) pl.scrollLeft = on.getBoundingClientRect().left - pl.getBoundingClientRect().left + pl.scrollLeft - 24;
+    pl.classList.toggle("ovf", pl.scrollWidth > pl.clientWidth + 2);
+  }
 }
 
 // ---------------------------------- профиль -------------------------------
@@ -780,7 +841,7 @@ function profile(){
   const total = all.filter(d => d.status).length, fav = all.filter(d => d.fav);
   const row = (k, name, l) => l.length ? `<h2>${name} <a class="btn" href="#/list/${k}">Все ${l.length}</a></h2><div class="hs">${[...l].sort((a, b) => b.ts - a.ts).slice(0, 12).map(d => cardEl(d)).join("")}</div>` : "";
   app.innerHTML = `<section class="prof">${avatarHTML("av")}<div><h1>${esc(S.name)}</h1>
-    <div class="dim">${total} в списках · ${eps} серий просмотрено · ${fav.length} в избранном</div></div><a class="btn" style="margin-left:auto" href="#/settings">Изменить</a></section>
+    <div class="dim">${total} в списках · Просмотрено серий: ${eps} · ${fav.length} в избранном</div></div><a class="btn" style="margin-left:auto" href="#/settings">Изменить</a></section>
     <div class="stats">${Object.entries(ST).map(([k, n]) => `<a class="stat" href="#/list/${k}" style="--c:${COL[k]}"><b>${by(k).length}</b><span>${n}</span></a>`).join("")}</div>`
     + (total || fav.length ? Object.entries(ST).map(([k, n]) => row(k, n, by(k))).join("") + row("fav", "♥ Избранное", fav)
       : '<div class="msg">Профиль пока пустой. Найдите аниме и добавьте его в «Смотрю» или «В планах».</div>');
@@ -797,6 +858,7 @@ function settings(){
     ${row("Или значок", seg("avatar", ["🦊", "🐱", "🐺", "🐼", "🦉", "🌸", "🐧", "🐸"].map(a => [a, a]), S.avatar))}</div>
   <div class="panel">${row("Тема", seg("theme", [["auto", "Авто"], ["dark", "Тёмная"], ["light", "Светлая"], ["amoled", "AMOLED"]], th))}
     ${row("Плотность", seg("dens", [["", "Обычная"], ["2", "Крупно"], ["4", "Мелко"]], S.dens || ""))}
+    ${row("Стеклянный вид", seg("glass", [["1", "Вкл"], ["0", "Выкл"]], S.glass === false ? "0" : "1"))}
     ${row("Цвет", `<div class="chips" data-seg="accent">${sw.map(c => `<button class="sw${S.accent === c ? " on" : ""}" data-v="${c}" aria-label="Цвет" style="background:${c || "linear-gradient(135deg,#e5484d,#ff8f8f)"}"></button>`).join("")}</div>`)}</div>
   <div class="panel">${row("Качество", seg("q", QUAL.map(q => [q, q]), S.q))}
     ${row("Озвучка", seg("voice", VOICES, S.voice))}
@@ -804,9 +866,20 @@ function settings(){
   <div class="panel">${row("Прогресс-бар", seg("prog", [["1", "Вкл"], ["0", "Выкл"]], S.prog === false ? "0" : "1"))}
     ${row("Сезоны и похожее", seg("related", [["1", "Вкл"], ["0", "Выкл"]], S.related === false ? "0" : "1"))}
     ${row("Кнопка «Случайное»", seg("rnd", [["1", "Вкл"], ["0", "Выкл"]], S.rnd === false ? "0" : "1"))}
-    ${row("Скрывать просмотренные", seg("hideSeen", [["1", "Да"], ["0", "Нет"]], S.hideSeen === true ? "1" : "0"))}</div>
+    ${row("Скрывать просмотренные серии", seg("hideSeen", [["1", "Да"], ["0", "Нет"]], S.hideSeen === true ? "1" : "0"))}</div>
   <div class="panel">${row("Разработчик", '<a class="btn" href="https://t.me/zigoretoff" target="_blank" rel="noopener">💬 Канал разработчика</a>')}</div>
   <div class="panel">${row("Данные", '<button class="btn" id="exp">Экспорт</button> <button class="btn" id="imp">Импорт</button> <button class="btn" id="clr">Очистить</button>')}</div>
+  <div class="panel">${row("Перенос из Anixart", '<button class="btn" id="anxt0">Импорт списка</button>')}
+    <div id="anxp" hidden>
+      <p class="dim" style="margin:8px 0">Поддерживаются: CSV из Anixart (колонки статуса и избранного переносятся), текстовые списки, JSON и бэкап этого приложения. Кодировка UTF-8 или Windows-1251. Файл распознаётся сразу, импорт запускается кнопкой.</p>
+      <div class="row"><div>Статус для тайтлов без статуса</div><select id="anxdef" class="inp">
+        <option value="planned" selected>В планах</option><option value="watching">Смотрю</option><option value="completed">Просмотрено</option><option value="postponed">Отложено</option><option value="dropped">Брошено</option></select></div>
+      <div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="anxskip" checked> Не менять тайтлы, которые уже в списках</label></div>
+      <div class="row"><input type="file" id="anxf" accept=".csv,.txt,text/csv,text/plain" hidden><button class="btn" id="anxfb">Выбрать файл</button><button class="btn pri" id="anxgo">Импортировать</button></div>
+      <textarea id="anxtx" class="inp" rows="5" style="width:100%" placeholder="или вставьте список сюда"></textarea>
+      <div class="dim" id="anxst"></div>
+    </div>
+  </div>
   <div class="panel">${row("Приложение", `<span class="dim" id="pwast">Проверка…</span> <button class="btn pri" id="pwains" hidden>Установить</button>`)}</div>
   <input type="file" id="file" accept="application/json" hidden>
   <input type="file" id="avfile" accept="image/*" hidden>
@@ -819,7 +892,7 @@ function settings(){
     else if (n === "accent") { S.accent = v; setAccent(v); }
     else if (n === "dens") { S.dens = v; setDens(v); }
     else if (n === "voice") S.voice = v;
-    else if (n === "autoplay" || n === "prog" || n === "related" || n === "rnd" || n === "hideSeen") S[n] = v === "1";
+    else if (n === "autoplay" || n === "prog" || n === "related" || n === "rnd" || n === "hideSeen" || n === "glass") { S[n] = v === "1"; if (n === "glass") setGlass(S.glass); }
     else { S[n] = v; if (n === "avatar") S.avatarImg = ""; }
     saveS(); settings();
   };
@@ -842,6 +915,194 @@ function settings(){
     catch(x){ toast("Не удалось прочитать файл"); }
   };
   $("#clr").onclick = () => { if (confirm("Удалить все списки и историю?")) { db = {}; store.set("hk:db", db); store.set("hk:hist", []); toast("Всё очищено"); } };
+  const say = t => { const o = $("#anxst"); if (o){ o.textContent = t; o.style.whiteSpace = "pre-line"; } };
+  const normT = s => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const txtOf = v => String(v == null ? "" : v).trim().toLowerCase().replace(/ё/g, "е");
+  // статусы: русские и английские варианты (Anixart и другие экспорты)
+  const statusOf = v => {
+    const x = txtOf(v);
+    if (!x) return null;
+    if (/^(смотрю|смотрит|watching)/.test(x)) return "watching";
+    if (/^(в планах|запланир|план|planned|plan)/.test(x)) return "planned";
+    if (/^(просмотрен|завершен|completed|watched)/.test(x)) return "completed";
+    if (/^(отложен|postpon)/.test(x)) return "postponed";
+    if (/^(брошен|dropped)/.test(x)) return "dropped";
+    return null;
+  };
+  // избранное: «Добавлено в избранное» / «Не добавлено», да/нет, true/false, 1/0
+  const favOf = v => { const x = txtOf(v); return !/^(не|no|false|0|нет)/.test(x) && /^(добавлен|да|yes|true|1|избран)/.test(x); };
+  const HDR = /^(#|№|имя|аниме|название|русское название|оригинальное название|тайтл|title|name|anime|статус просмотра|статус|состояние|status|state|добавлено в избранное|избранное|favorite|серия|эпизод|episode|моя оценка|оценка|rating)$/i;
+  const COLS = {
+    title: ["русское название", "название", "название аниме", "аниме", "имя", "тайтл", "title", "name"],
+    status: ["статус просмотра", "статус", "состояние", "status", "state"],
+    fav: ["добавлено в избранное", "избранное", "favorite", "favourite"],
+    ep: ["серия", "эпизод", "episode"]
+  };
+  const colIdx = (head, names) => {
+    for (const n of names){ const i = head.indexOf(n); if (i >= 0) return i; }
+    for (const n of names){ const i = head.findIndex(h => h.includes(n)); if (i >= 0) return i; }
+    return -1;
+  };
+  const pickDelim = line => { const c = {";": 0, "\t": 0, "|": 0, ",": 0}; let q = false; for (const ch of line){ if (ch === '"') q = !q; else if (!q && ch in c) c[ch]++; } return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
+  function csvRows(text, d){
+    const rows = []; let row = [], f = "", q = false;
+    for (let i = 0; i < text.length; i++){
+      const ch = text[i];
+      if (q){ if (ch === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === d){ row.push(f); f = ""; }
+      else if (ch === "\n" || ch === "\r"){ if (ch === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += ch;
+    }
+    if (f.length || row.length){ row.push(f); rows.push(row); }
+    return rows.filter(r => r.some(x => x.trim()));
+  }
+  function jsonItems(obj){
+    if (obj && obj.db && typeof obj.db === "object")  // бэкап этого приложения
+      return Object.values(obj.db).filter(d => d && d.title).map(d => ({title: String(d.title), status: statusOf(d.status), fav: !!d.fav, ep: d.maxEp != null ? d.maxEp + 1 : null}));
+    const arr = Array.isArray(obj) ? obj : (Object.values(obj || {}).find(Array.isArray) || []);
+    const out = [];
+    for (const o of arr){
+      if (typeof o === "string"){ out.push({title: o.trim(), status: null, fav: false, ep: null}); continue; }
+      if (!o || typeof o !== "object") continue;
+      const keys = Object.keys(o), k = re => keys.find(x => re.test(x));
+      const tk = k(/^название$/i) || k(/русск|название/i) || k(/^(title|name|тайтл)$/i) || k(/title|name/i);
+      const title = tk ? txtOf(o[tk]) && String(o[tk]).trim() : "";
+      if (!title) continue;
+      const sk = k(/статус|status/i), fk = k(/избран|favou?rite|^fav/i), ek = k(/^(серия|эпизод|episode|ep)$/i);
+      const n = ek ? parseInt(o[ek], 10) : NaN;
+      out.push({title, status: sk ? statusOf(o[sk]) : null, fav: fk ? favOf(o[fk]) : false, ep: isNaN(n) ? null : n});
+    }
+    return out;
+  }
+  function summary(items){
+    const names = {watching: "Смотрю", planned: "В планах", completed: "Просмотрено", postponed: "Отложено", dropped: "Брошено"};
+    const cnt = {}; items.forEach(i => { const k = i.status ? names[i.status] : "без статуса"; cnt[k] = (cnt[k] || 0) + 1; });
+    return `записей ${items.length}; статусы: ${Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(", ")}; в избранном: ${items.filter(i => i.fav).length}`;
+  }
+  // Разбор любого поддерживаемого файла: JSON, CSV/таблица с заголовком или список без заголовка
+  function parseImport(text){
+    text = String(text || "").replace(/^\uFEFF/, "").trim();
+    if (!text) return {error: "Файл пустой."};
+    if (/^[\[{]/.test(text)){
+      let items = null;
+      try { items = jsonItems(JSON.parse(text)); } catch(e){ items = null; }
+      if (items){
+        if (!items.length) return {error: "В JSON не нашёл записей с названиями."};
+        return {items, info: "JSON: " + summary(items)};
+      }
+    }
+    const first = text.split(/\r?\n/).find(l => l.trim()) || "";
+    const rows = csvRows(text, pickDelim(first));
+    if (!rows.length) return {error: "Не нашёл записей."};
+    const head = rows[0].map(h => h.trim().toLowerCase());
+    const isHeader = head.some(h => h.length <= 40 && HDR.test(h));
+    const items = []; let meta = "Без заголовка";
+    if (isHeader){
+      const sI = colIdx(head, COLS.status), fI = colIdx(head, COLS.fav), eI = colIdx(head, COLS.ep);
+      // если колонка названия не распознана по имени — берём первую колонку, которая не служебная
+      let tI = colIdx(head, COLS.title);
+      if (tI < 0) tI = head.findIndex((h, i) => i !== sI && i !== fI && i !== eI && !/^(#|№)$/.test(h));
+      if (tI < 0) return {error: "Не нашёл колонку с названием. Колонки в файле: " + rows[0].join(" | ")};
+      for (const r of rows.slice(1)){
+        const title = (r[tI] || "").trim(); if (!title) continue;
+        const raw = sI >= 0 ? (r[sI] || "").trim() : "";
+        const n = eI >= 0 ? parseInt(r[eI], 10) : NaN;
+        items.push({title, status: statusOf(raw), raw, fav: fI >= 0 ? favOf(r[fI]) : false, ep: isNaN(n) ? null : n});
+      }
+      meta = `Колонки: название «${rows[0][tI]}»` + (sI >= 0 ? `, статус «${rows[0][sI]}»` : "") + (fI >= 0 ? `, избранное «${rows[0][fI]}»` : "") + (eI >= 0 ? `, серии «${rows[0][eI]}»` : "");
+    } else {
+      for (const r of rows){
+        const c = r.map(x => x.trim());
+        let title, st = "", ep = "";
+        if (c.length >= 2 && /^\d+$/.test(c[0])){ title = c[1]; st = c[2] || ""; ep = c[3] || ""; }
+        else if (c.length >= 2){ title = c[0]; st = c[1]; ep = c[2] || ""; }
+        else title = c[0].replace(/^\s*\d+[.)]\s*/, "");
+        if (!title) continue;
+        const n = parseInt(ep, 10);
+        items.push({title, status: statusOf(st), raw: st, fav: false, ep: isNaN(n) ? null : n});
+      }
+    }
+    if (!items.length) return {error: "Не нашёл записей."};
+    const unknown = [...new Set(items.filter(i => i.raw && !i.status).map(i => i.raw))];
+    return {items, info: `${meta}. ${summary(items)}` + (unknown.length ? `. Неизвестные статусы (поставлен статус по умолчанию): ${unknown.join(", ")}` : "")};
+  }
+  // Кандидаты для поиска: полное название, первые 5 слов, часть до «:» или «.»
+  const cands = t => {
+    const w = normT(t).split(" ").filter(Boolean);
+    const pre = t.split(/[:.]/)[0].trim();
+    return [t, w.slice(0, 5).join(" "), pre.length >= 4 && pre !== t ? pre : ""].filter((x, i, a) => x && a.indexOf(x) === i);
+  };
+  // точное совпадение по нормализованному названию; иначе похожее — только при одинаковом номере сезона
+  const KIND = new Set(["тв", "ona", "ova", "фильм", "спешл", "special", "movie", "tv", "ons"]);
+  const coreW = s => normT(s).split(" ").filter(w => w && !KIND.has(w));
+  const seasonOf = s => { const w = coreW(s); const l = w[w.length - 1] || ""; return /^\d+$/.test(l) ? l : "1"; };
+  const coreSim = (a, b) => { const A = new Set(coreW(a).filter(w => !/^\d+$/.test(w))), B = new Set(coreW(b).filter(w => !/^\d+$/.test(w))); if (!A.size || !B.size) return 0; let n = 0; for (const t of A) if (B.has(t)) n++; return n / (A.size + B.size - n); };
+  function pickGroup(gs, title){
+    const want = normT(title);
+    let best = null, bs = 0;
+    for (const g of gs){
+      const names = [g.main.title, g.main.title_orig, vm(g).title];
+      if (names.some(n => normT(n) === want)) return {g, how: "точно"};
+      for (const n of names){
+        if (seasonOf(n) !== seasonOf(title)) continue;
+        const sc = coreSim(n, title);
+        if (sc > bs){ bs = sc; best = g; }
+      }
+    }
+    return bs >= 0.6 ? {g: best, how: "похоже"} : null;
+  }
+  async function findOne(title){
+    for (const q of cands(title)){
+      const d = await apiSearch({title: q, limit: 10});
+      const hit = pickGroup(group(normalize(d.results || [])), title);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  async function anxImport(text){
+    const r = parseImport(text);
+    if (r.error){ say(r.error); return; }
+    const items = r.items;
+    const def = ($("#anxdef") || {}).value || "planned";
+    const skip = !!($("#anxskip") && $("#anxskip").checked);
+    const rep = {exact: 0, approx: 0, kept: 0, miss: [], similar: []};
+    let next = 0, done = 0;
+    const worker = async () => {
+      while (next < items.length){
+        const it = items[next++];
+        let hit = null;
+        try { hit = await findOne(it.title); } catch(e){ hit = null; }
+        done++; say(`Ищу ${done} из ${items.length}: ${it.title}`);
+        if (!hit){ rep.miss.push(it.title); continue; }
+        if (hit.how === "точно") rep.exact++;
+        else { rep.approx++; rep.similar.push(`${it.title} → ${vm(hit.g).title}`); }
+        const cur = db[hit.g.key] || {};
+        if (skip && cur.status){ rep.kept++; if (it.fav && !cur.fav) saveItem(hit.g, {fav: true}); continue; }
+        const patch = {status: it.status || def};
+        if (it.fav) patch.fav = true;
+        if (it.ep && it.ep > 0) patch.maxEp = it.ep - 1;
+        saveItem(hit.g, patch);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    const lines = [r.info, `Готово: точно ${rep.exact}, по похожему ${rep.approx}, уже в списках ${rep.kept}, не найдено ${rep.miss.length} из ${items.length}.`];
+    if (rep.similar.length) lines.push("Проверьте похожие совпадения: " + rep.similar.join("; "));
+    if (rep.miss.length) lines.push("Не найдено: " + rep.miss.join("; "));
+    say(lines.join("\n"));
+    toast("Импорт завершён");
+  }
+  const readText = async f => {
+    const buf = await f.arrayBuffer();
+    try { return new TextDecoder("utf-8", {fatal: true}).decode(buf); }
+    catch(e){ try { return new TextDecoder("windows-1251").decode(buf); } catch(e2){ return new TextDecoder().decode(buf); } }
+  };
+  const preview = (name, text) => { const p = parseImport(text); say(p.error || `${name ? "Файл «" + name + "»: " : ""}${p.info}. Нажмите «Импортировать».`); };
+  $("#anxt0").onclick = () => { const p = $("#anxp"); p.hidden = !p.hidden; };
+  $("#anxfb").onclick = () => $("#anxf").click();
+  $("#anxf").onchange = async e => { const f = e.target.files[0]; if (!f) return; const text = await readText(f); $("#anxtx").value = text; preview(f.name, text); };
+  $("#anxtx").oninput = e => { if (e.target.value.trim()) preview("", e.target.value); };
+  $("#anxgo").onclick = () => anxImport($("#anxtx").value);
   pwaUI();
 }
 
@@ -864,7 +1125,7 @@ function pwaUI(){
   else { st.textContent = "В меню браузера выберите «Установить приложение» (Chrome: значок ⊕ в адресной строке)."; if (bt) bt.hidden = true; }
 }
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")){
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").then(r => r.update()).catch(e => console.warn("SW:", e)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 
 // ---------------------------------- навигация -----------------------------
@@ -896,6 +1157,7 @@ function route(){
   const page = rm ? "" : sm ? "search" : lm ? "list" : h === "#/profile" ? "profile" : h === "#/settings" ? "settings" : cm ? "catalog" : "home";
   document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.n === page));
   document.title = APP_NAME + " — аниме онлайн";
+  document.documentElement.classList.toggle("pg-settings", page === "settings");
   if (cm) catalog();
   else if (rm) release(decodeURIComponent(rm[1]));
   else if (page === "search") search(sm ? decodeURIComponent(sm[1]) : "");
