@@ -1,5 +1,6 @@
 /* anifreex — service worker: офлайн-оболочка приложения */
-const CACHE = "anifreex-v19";
+const CACHE = "anifreex-v20";
+const IMG = "anifreex-img-v1", IMG_MAX = 200;
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
@@ -10,7 +11,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== IMG).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -21,6 +22,17 @@ self.addEventListener("fetch", e => {
   let url;
   try { url = new URL(req.url); } catch (_) { return; }
   // запросы к API и шрифтам — только сеть, без кэша
+  if (req.destination === "image"){
+    // картинки (в т.ч. с других доменов): кэш с ограничением по количеству
+    e.respondWith(caches.open(IMG).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res && (res.ok || res.type === "opaque")){
+        c.put(req, res.clone()).catch(() => {});
+        c.keys().then(ks => { if (ks.length > IMG_MAX) c.delete(ks[0]); }).catch(() => {});
+      }
+      return res;
+    }))).catch(() => Response.error()));
+    return;
+  }
   if (url.origin !== location.origin) return;
   const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
   if (isPage){
