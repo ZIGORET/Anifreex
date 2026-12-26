@@ -246,6 +246,28 @@ html.pg-settings body{background:var(--bg)}
 html.pg-settings header{background:var(--bg)!important;box-shadow:none!important}
 html.pg-settings .panel{background:var(--card)!important;box-shadow:none}
 html.pg-settings .chip{background:var(--card)!important;box-shadow:none}
+/* --- быстрые действия, поиск, контраст --- */
+#quick{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#quick[hidden]{display:none}
+.qs{width:min(520px,100%);background:var(--card);border-radius:22px;padding:18px;display:grid;gap:14px;box-shadow:0 -10px 40px #0007}
+.qs .chips{display:flex;flex-wrap:wrap;gap:8px}
+.hx{border:0;background:none;cursor:pointer;color:var(--dim);font-size:16px;padding:0 4px}
+/* --- новогоднее оформление --- */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:40}
+#ny{max-width:1100px;margin:14px auto 0;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+#ny[hidden]{display:none}
+html.ny header::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:10px;pointer-events:none;background:radial-gradient(circle at 10px 5px,#ff5a5f 4px,#0000 5px) 0 0/80px 10px repeat-x,radial-gradient(circle at 30px 5px,#ffd23f 4px,#0000 5px) 0 0/80px 10px repeat-x,radial-gradient(circle at 50px 5px,#3ddc84 4px,#0000 5px) 0 0/80px 10px repeat-x,radial-gradient(circle at 70px 5px,#4ea8ff 4px,#0000 5px) 0 0/80px 10px repeat-x;animation:nyb 1.6s steps(2) infinite}
+@keyframes nyb{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){html.ny header::after{animation:none}}
+/* --- новогодняя красота --- */
+html.ny #ny{width:calc(100% - 24px);max-width:1068px;padding:14px 18px;border-radius:22px;color:#fff;background:radial-gradient(circle at 12% 20%,#fff5 1px,#0000 2px) 0 0/38px 34px,linear-gradient(120deg,#0f3d5c,#5a1f4e 55%,#8a1f2b);border:1px solid #ffffff33;box-shadow:0 8px 24px #0004,0 0 18px #ffd23f22}
+html.ny #ny[hidden]{display:none}
+html.ny #ny .btn{background:#ffd23f!important;color:#3a2500;border:0;font-weight:700;white-space:nowrap}
+html.ny header::after{bottom:-13px;height:16px;background:radial-gradient(circle at 10px 9px,#ff5a5f 4px,#ff5a5f55 6px,#0000 8px) 0 0/80px 16px repeat-x,radial-gradient(circle at 30px 11px,#ffd23f 4px,#ffd23f55 6px,#0000 8px) 0 0/80px 16px repeat-x,radial-gradient(circle at 50px 9px,#3ddc84 4px,#3ddc8455 6px,#0000 8px) 0 0/80px 16px repeat-x,radial-gradient(circle at 70px 11px,#4ea8ff 4px,#4ea8ff55 6px,#0000 8px) 0 0/80px 16px repeat-x,linear-gradient(#3a5a4488,#3a5a4488) 0 3px/100% 2px no-repeat,var(--bg)}
+/* --- сугроб внутри панели --- */
+.tabs .pill,.tabs>a{position:relative;overflow:visible!important}
+#cont{overflow:visible!important}
+.drift{position:absolute;left:-1px;top:-12px;pointer-events:none;max-width:none}
 </style>
 </head>
 <body>
@@ -295,7 +317,7 @@ let tt;
 function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); }
 
 // ---------------------------------- настройки -----------------------------
-const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, ...(store.get("hk:set") || {})};
+const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, ...(store.get("hk:set") || {})};
 const saveS = () => store.set("hk:set", S);
 const avatarHTML = cls => `<div class="${cls}">${S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : esc(S.avatar)}</div>`;
 const THEMES = ["dark", "light", "amoled"];
@@ -476,7 +498,8 @@ function cardEl(o){
     <div class="m"><div class="t">${esc(o.title)}</div><div class="s">${esc(sub)}</div><div class="d">${esc(o.desc || "")}</div></div></a>`;
 }
 const card = g => cardEl(vm(g));
-const grid = gs => `<div class="grid">${gs.map(card).join("")}</div>`;
+const hiddenSeen = g => S.hideSeen && (db[g.key] || {}).status === "completed";
+const grid = gs => `<div class="grid">${gs.filter(g => !hiddenSeen(g)).map(card).join("")}</div>`;
 const gridRecs = rs => `<div class="grid">${rs.map(d => cardEl(d)).join("")}</div>`;
 
 // ---------------------------------- главная -------------------------------
@@ -586,9 +609,10 @@ async function search(q = ""){
   if (!q){
     $("#q").focus();
     res.innerHTML = hist.length
-      ? `<h2>Недавние запросы <button class="btn" id="hc">Очистить</button></h2><div class="chips">${hist.map(h => `<a class="chip" href="#/search/${encodeURIComponent(h)}">${esc(h)}</a>`).join("")}</div>`
+      ? `<h2>Недавние запросы <button class="btn" id="hc">Очистить</button></h2><div class="chips">${hist.map(h => `<span class="chip"><a href="#/search/${encodeURIComponent(h)}">${esc(h)}</a><button class="hx" data-h="${esc(h)}" aria-label="Удалить запрос">×</button></span>`).join("")}</div>`
       : '<div class="msg">Введите название аниме, например «Магическая битва».</div>';
     if (hist.length) $("#hc").onclick = () => { store.set("hk:hist", []); search(); };
+    res.querySelectorAll(".hx").forEach(b => b.onclick = () => { store.set("hk:hist", (store.get("hk:hist") || []).filter(x => x !== b.dataset.h)); search(); });
     return;
   }
   hist = [q, ...hist.filter(h => h !== q)].slice(0, 8); store.set("hk:hist", hist);
@@ -817,15 +841,16 @@ async function loadRelated(g, md){
 }
 
 // ---------------------------------- списки --------------------------------
-let byName = false;
+let lsort = "ts";
 function mylist(tab = "all"){
-  const all = Object.values(db).filter(d => d.status || d.fav).sort((a, b) => byName ? a.title.localeCompare(b.title, "ru") : b.ts - a.ts);
+  const pr = d => (d.maxEp == null || !d.eps) ? 0 : (d.maxEp + 1) / d.eps;
+  const all = Object.values(db).filter(d => d.status || d.fav).sort((a, b) => lsort === "title" ? a.title.localeCompare(b.title, "ru") : lsort === "prog" ? pr(b) - pr(a) : b.ts - a.ts);
   const tabs = [["all", "Все"], ["fav", "Избранное"], ...Object.entries(ST)];
   const l = all.filter(d => tab === "all" || (tab === "fav" ? d.fav : d.status === tab));
   app.innerHTML = `<div class="pills">${tabs.map(([k, v]) => `<a class="${k === tab ? "on" : ""}" href="#/list/${k}">${v}</a>`).join("")}</div>
-    <div class="tools"><span>${l.length} всего</span><select id="so" aria-label="Сортировка"><option value="">По добавлению</option><option value="1"${byName ? " selected" : ""}>По названию</option></select></div>`
+    <div class="tools"><span>${l.length} всего</span><select id="so" aria-label="Сортировка"><option value="ts"${lsort === "ts" ? " selected" : ""}>По добавлению</option><option value="title"${lsort === "title" ? " selected" : ""}>По названию</option><option value="prog"${lsort === "prog" ? " selected" : ""}>По прогрессу</option></select></div>`
     + (l.length ? gridRecs(l) : '<div class="msg">Здесь пока пусто. Откройте любое аниме и добавьте его в список.</div>');
-  $("#so").onchange = e => { byName = !!e.target.value; mylist(tab); };
+  $("#so").onchange = e => { lsort = e.target.value; mylist(tab); };
   const pl = app.querySelector(".pills");
   if (pl){
     const on = pl.querySelector(".on");
@@ -858,6 +883,7 @@ function settings(){
     ${row("Или значок", seg("avatar", ["🦊", "🐱", "🐺", "🐼", "🦉", "🌸", "🐧", "🐸"].map(a => [a, a]), S.avatar))}</div>
   <div class="panel">${row("Тема", seg("theme", [["auto", "Авто"], ["dark", "Тёмная"], ["light", "Светлая"], ["amoled", "AMOLED"]], th))}
     ${row("Плотность", seg("dens", [["", "Обычная"], ["2", "Крупно"], ["4", "Мелко"]], S.dens || ""))}
+    ${row("Новогоднее оформление", seg("newyear", [["1", "Вкл"], ["0", "Выкл"]], S.newyear === false ? "0" : "1"))}
     ${row("Стеклянный вид", seg("glass", [["1", "Вкл"], ["0", "Выкл"]], S.glass === false ? "0" : "1"))}
     ${row("Цвет", `<div class="chips" data-seg="accent">${sw.map(c => `<button class="sw${S.accent === c ? " on" : ""}" data-v="${c}" aria-label="Цвет" style="background:${c || "linear-gradient(135deg,#e5484d,#ff8f8f)"}"></button>`).join("")}</div>`)}</div>
   <div class="panel">${row("Качество", seg("q", QUAL.map(q => [q, q]), S.q))}
@@ -866,8 +892,9 @@ function settings(){
   <div class="panel">${row("Прогресс-бар", seg("prog", [["1", "Вкл"], ["0", "Выкл"]], S.prog === false ? "0" : "1"))}
     ${row("Сезоны и похожее", seg("related", [["1", "Вкл"], ["0", "Выкл"]], S.related === false ? "0" : "1"))}
     ${row("Кнопка «Случайное»", seg("rnd", [["1", "Вкл"], ["0", "Выкл"]], S.rnd === false ? "0" : "1"))}
-    ${row("Скрывать просмотренные серии", seg("hideSeen", [["1", "Да"], ["0", "Нет"]], S.hideSeen === true ? "1" : "0"))}</div>
+    ${row("Скрывать просмотренные", seg("hideSeen", [["1", "Да"], ["0", "Нет"]], S.hideSeen === true ? "1" : "0"))}</div>
   <div class="panel">${row("Разработчик", '<a class="btn" href="https://t.me/zigoretoff" target="_blank" rel="noopener">💬 Канал разработчика</a>')}</div>
+  ${Object.keys(db).length && Date.now() - (store.get("hk:lastExp") || 0) > 30 * 864e5 ? '<div class="panel"><div class="row"><div>Резервная копия давно не делалась</div><button class="btn pri" id="exp2">Сохранить копию</button></div></div>' : ""}
   <div class="panel">${row("Данные", '<button class="btn" id="exp">Экспорт</button> <button class="btn" id="imp">Импорт</button> <button class="btn" id="clr">Очистить</button>')}</div>
   <div class="panel">${row("Перенос из Anixart", '<button class="btn" id="anxt0">Импорт списка</button>')}
     <div id="anxp" hidden>
@@ -892,7 +919,7 @@ function settings(){
     else if (n === "accent") { S.accent = v; setAccent(v); }
     else if (n === "dens") { S.dens = v; setDens(v); }
     else if (n === "voice") S.voice = v;
-    else if (n === "autoplay" || n === "prog" || n === "related" || n === "rnd" || n === "hideSeen" || n === "glass") { S[n] = v === "1"; if (n === "glass") setGlass(S.glass); }
+    else if (n === "autoplay" || n === "prog" || n === "related" || n === "rnd" || n === "hideSeen" || n === "glass" || n === "newyear") { S[n] = v === "1"; if (n === "newyear") nyApply(); if (n === "glass") setGlass(S.glass); }
     else { S[n] = v; if (n === "avatar") S.avatarImg = ""; }
     saveS(); settings();
   };
@@ -907,8 +934,9 @@ function settings(){
   $("#exp").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify({db, S}, null, 1)], {type: "application/json"}));
-    a.download = "anifreex-backup.json"; a.click(); toast("Файл сохранён");
+    a.download = "anifreex-backup.json"; a.click(); store.set("hk:lastExp", Date.now()); toast("Файл сохранён");
   };
+  const e2 = $("#exp2"); if (e2) e2.onclick = () => $("#exp").click();
   $("#imp").onclick = () => $("#file").click();
   $("#file").onchange = async e => {
     try { const j = JSON.parse(await e.target.files[0].text()); db = j.db || {}; Object.assign(S, j.S || {}); store.set("hk:db", db); saveS(); setAccent(S.accent); setDens(S.dens); setTheme(store.get("hk:theme") || "auto"); toast("Данные загружены"); settings(); }
@@ -1158,6 +1186,7 @@ function route(){
   document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.n === page));
   document.title = APP_NAME + " — аниме онлайн";
   document.documentElement.classList.toggle("pg-settings", page === "settings");
+  setTimeout(nyApply, 0);
   if (cm) catalog();
   else if (rm) release(decodeURIComponent(rm[1]));
   else if (page === "search") search(sm ? decodeURIComponent(sm[1]) : "");
@@ -1171,6 +1200,242 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 route();
+
+// ---------------------------------- быстрые действия и новые серии -------
+function openQuick(c){
+  const key = decodeURIComponent((c.getAttribute("href") || "").split("/").pop());
+  const t = (c.querySelector(".t") || {}).textContent || "";
+  let sh = $("#quick");
+  if (!sh){ sh = document.createElement("div"); sh.id = "quick"; document.body.appendChild(sh); }
+  const cur0 = db[key] || {};
+  sh.innerHTML = `<div class="qs" role="dialog" aria-label="Быстрые действия"><b>${esc(t)}</b><div class="chips">${Object.entries(ST).map(([k, n]) => `<button class="chip${cur0.status === k ? " on" : ""}" data-s="${k}" style="--c:${COL[k]}">${n}</button>`).join("")}<button class="chip${cur0.fav ? " on" : ""}" data-f="1">♥ Избранное</button></div><button class="btn" data-x="1">Закрыть</button></div>`;
+  sh.hidden = false;
+  sh.onclick = e => {
+    if (e.target === sh){ sh.hidden = true; return; }
+    const b = e.target.closest("[data-s],[data-f],[data-x]"); if (!b) return;
+    sh.hidden = true;
+    if (b.dataset.x) return;
+    const img = c.querySelector(".pi");
+    const cur = db[key] || {key, title: t, posterUrl: img ? (img.dataset.full || img.src) : "", ts: Date.now()};
+    if (b.dataset.s) cur.status = cur.status === b.dataset.s ? null : b.dataset.s;
+    if (b.dataset.f) cur.fav = !cur.fav;
+    db[key] = {...cur, key}; persistDb();
+    const pe = c.querySelector(".p");
+    if (pe){
+      pe.querySelectorAll(".bd,.fv").forEach(x => x.remove());
+      if (db[key].status) pe.insertAdjacentHTML("beforeend", `<span class="bd" style="background:${COL[db[key].status]}">${ST[db[key].status]}</span>`);
+      if (db[key].fav) pe.insertAdjacentHTML("beforeend", '<span class="fv">♥</span>');
+    }
+    toast("Сохранено");
+  };
+}
+let lpT = 0, lpX = 0, lpY = 0, lpFired = false;
+const lpClear = () => clearTimeout(lpT);
+app.addEventListener("pointerdown", e => {
+  const c = e.target.closest(".card"); if (!c) return;
+  lpFired = false; lpX = e.clientX; lpY = e.clientY;
+  lpT = setTimeout(() => { lpFired = true; openQuick(c); }, 550);
+});
+app.addEventListener("pointermove", e => { if (Math.abs(e.clientX - lpX) > 10 || Math.abs(e.clientY - lpY) > 10) lpClear(); });
+app.addEventListener("pointerup", lpClear);
+app.addEventListener("pointercancel", lpClear);
+app.addEventListener("contextmenu", e => { if (e.target.closest(".card")) e.preventDefault(); });
+app.addEventListener("click", e => { if (lpFired){ e.preventDefault(); e.stopPropagation(); lpFired = false; } }, true);
+
+// Новые серии: раз в 6 часов, не больше 5 тайтлов из «Смотрю» (меньше запросов к KODIK)
+async function checkNewEps(){
+  if (Date.now() - (store.get("hk:neCheck") || 0) < 6 * 3600 * 1000) return;
+  store.set("hk:neCheck", Date.now());
+  const items = Object.values(db).filter(d => d.status === "watching" && d.shikimoriId).slice(0, 5);
+  const fresh = [];
+  for (const d of items){
+    try {
+      const g = group(normalize((await apiSearch({shikimoriId: d.shikimoriId, limit: 10})).results || []))[0];
+      const n = g ? vm(g).eps : 0;
+      if (!n) continue;
+      if (d.eps && n > d.eps) fresh.push(`${d.title}: ${d.eps} → ${n}`);
+      db[d.key] = {...db[d.key], eps: n};
+    } catch(e){}
+  }
+  persistDb();
+  if (fresh.length) toast("Новые серии: " + fresh.join("; "));
+}
+setTimeout(checkNewEps, 4000);
+
+// ---------------------------------- новогоднее оформление (15 дек — 14 янв) -----
+function nyApply(){
+  const now = new Date(), m = now.getMonth(), day = now.getDate();
+  const on = S.newyear !== false && ((m === 11 && day >= 15) || (m === 0 && day <= 14));
+  const page = (location.hash.split("/")[1] || "home");
+  document.documentElement.classList.toggle("ny", on);
+  let ban = $("#ny");
+  if (!ban){
+    ban = document.createElement("div"); ban.id = "ny"; app.before(ban);
+    ban.onclick = e => { if (e.target.closest("button")) nyResults(); };
+  }
+  ban.hidden = !(on && (page === "home" || page === ""));
+  const left = Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 864e5);
+  ban.innerHTML = `<span>🎄 ${m === 11 ? "До Нового года " + plur(left, "день", "дня", "дней") : "С Новым годом!"}</span><button class="btn">Мои итоги</button>`;
+  nySnow(on && page !== "settings" && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function nyResults(){
+  const all = Object.values(db).filter(d => d.status || d.fav);
+  const eps = all.reduce((n, d) => n + (d.maxEp != null ? d.maxEp + 1 : 0), 0);
+  let sh = $("#quick");
+  if (!sh){ sh = document.createElement("div"); sh.id = "quick"; document.body.appendChild(sh); }
+  sh.innerHTML = `<div class="qs"><b>🎆 Ваши итоги за всё время</b><div>Тайтлов в списках: ${all.length}<br>Просмотрено тайтлов: ${all.filter(d => d.status === "completed").length}<br>Отмечено серий: ${eps}<br>В избранном: ${all.filter(d => d.fav).length}<br>В планах на новый год: ${all.filter(d => d.status === "planned").length}</div><button class="btn">Закрыть</button></div>`;
+  sh.hidden = false;
+  sh.onclick = e => { if (e.target === sh || e.target.closest("button")) sh.hidden = true; };
+}
+let nyTimer = 0;
+// снежинка рисуется один раз в картинку, дальше только копируется — это дёшево
+function nySprite(star, color){
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const g = c.getContext("2d");
+  if (star){
+    g.strokeStyle = color; g.lineWidth = 2; g.lineCap = "round"; g.translate(16, 16);
+    for (let i = 0; i < 6; i++){
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -14);
+      g.moveTo(0, -8); g.lineTo(-4, -12); g.moveTo(0, -8); g.lineTo(4, -12);
+      g.stroke(); g.rotate(Math.PI / 3);
+    }
+  } else {
+    const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, color); gr.addColorStop(.4, color); gr.addColorStop(1, color + "00");
+    g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  }
+  return c;
+}
+// ---- сугробы на панелях: копятся, падают при закрытии, стираются пальцем ----
+const PB = 4, PMAX = 11, DROP = 10, piles = {}, drops = [];
+let surf = [];
+// на сколько верхняя кромка панели опущена в точке x (скругление); null — снегу здесь не на чем лежать
+const dropAt = (s, x) => {
+  const dx = Math.min(x, s.w - x); if (dx < 0) return null;
+  const d = dx < s.rad ? s.rad - Math.sqrt(Math.max(0, s.rad * s.rad - (s.rad - dx) ** 2)) : 0;
+  return d <= DROP ? d : null;
+};
+function surfaceAt(x){
+  for (const s of surf){ const lx = x - s.l, d = dropAt(s, lx); if (d != null) return {s, lx, top: s.t + d}; }
+  return null;
+}
+const depth = hit => (piles[hit.s.key] || [])[Math.round(hit.lx / PB)] || 0;
+function addSnow(s, lx, amt){
+  const p = piles[s.key] || (piles[s.key] = []), b = Math.round(lx / PB);
+  for (let i = -3; i <= 3; i++){
+    const d = b + i >= 0 ? dropAt(s, (b + i) * PB) : null;
+    if (d != null) p[b + i] = Math.min(PMAX * (1 - d / (DROP * 1.5)), (p[b + i] || 0) + amt * (1 - Math.abs(i) / 4));
+  }
+  s.dirty = true;
+}
+function updateSurfaces(){
+  const els = [["cont", $("#cont")], ...[...document.querySelectorAll(".tabs .pill, .tabs > a")].map((el, i) => ["nav" + i, el])];
+  const next = [];
+  for (const [key, el] of els){
+    const r = el && el.getBoundingClientRect();
+    if (!r || !r.width || !r.height) continue;
+    const old = surf.find(s => s.key === key);
+    next.push({key, el, l: r.left, t: r.top, w: r.width,
+      rad: Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, r.height / 2, r.width / 2),
+      dirty: !old || old.dirty || old.el !== el || old.w !== r.width});
+  }
+  const oc = surf.find(s => s.key === "cont");
+  if (oc && !next.some(s => s.key === "cont")){  // плашку закрыли — снег падает вниз
+    (piles.cont || []).forEach((h, b) => {
+      if (h && b % 2 === 0) drops.push({x: oc.l + b * PB, y: oc.t - h, vx: Math.random() - .5, vy: 0, r: 2 + h / 5, amt: h * .6});
+    });
+    piles.cont = [];
+  }
+  surf = next;
+}
+// сугроб рисуется на маленьком canvas внутри самой панели, поэтому двигается вместе с ней
+function drawDrift(s){
+  let c = s.el.querySelector(":scope > .drift");
+  if (!c){ c = document.createElement("canvas"); c.className = "drift"; s.el.appendChild(c); s.dirty = true; }
+  if (!s.dirty) return;
+  s.dirty = false;
+  const k = Math.min(devicePixelRatio || 1, 2), W = Math.round(s.w), H = PMAX + DROP + 2;
+  c.width = W * k; c.height = H * k; c.style.width = W + "px"; c.style.height = H + "px";
+  const g = c.getContext("2d"); g.scale(k, k);
+  const p = piles[s.key] || [], pts = [];
+  for (let x = 0; x <= W; x += PB){
+    const d = dropAt(s, x); if (d == null) continue;
+    const b = x / PB, h = ((p[b - 1] || 0) + 2 * (p[b] || 0) + (p[b + 1] || 0)) / 4;
+    pts.push([x, PMAX + d, h * (1 - d / DROP)]);
+  }
+  if (!pts.length) return;
+  g.fillStyle = document.documentElement.dataset.theme === "light" ? "#cbdaf5" : "#eef4ffe6";
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (const [x, e, h] of pts) g.lineTo(x, e - h);
+  for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i][0], pts[i][1] + (pts[i][2] > .5 ? 1.5 : 0));
+  g.fill();
+}
+function nySweep(x, y){
+  if (!$("#snow") || y < innerHeight * .6) return;
+  updateSurfaces();
+  const hit = surfaceAt(x);
+  if (!hit || y < hit.top - 30 || y > hit.top + 24) return;
+  const p = piles[hit.s.key]; if (!p) return;
+  const b0 = Math.round(hit.lx / PB);
+  for (let b = b0 - 6; b <= b0 + 6; b++){
+    const h = p[b]; if (!h) continue;
+    if (drops.length < 120 && Math.random() < .4) drops.push({x: hit.s.l + b * PB, y: hit.top - h, vx: (Math.random() - .5) * 6, vy: -1 - Math.random() * 2, r: 1.5 + Math.random() * 2, amt: 0});
+    p[b] = 0;
+  }
+  hit.s.dirty = true; drawDrift(hit.s);
+}
+const nyTouch = e => { const t = e.touches[0]; if (t) nySweep(t.clientX, t.clientY); };
+addEventListener("touchstart", nyTouch, {passive: true});
+addEventListener("touchmove", nyTouch, {passive: true});
+addEventListener("mousemove", e => { if (e.buttons) nySweep(e.clientX, e.clientY); }, {passive: true});
+function nySnow(run){
+  let cv = $("#snow");
+  clearInterval(nyTimer);
+  if (!run){ if (cv) cv.remove(); document.querySelectorAll(".drift").forEach(c => c.remove()); return; }
+  if (!cv){ cv = document.createElement("canvas"); cv.id = "snow"; document.body.appendChild(cv); }
+  const ctx = cv.getContext("2d");
+  const color = document.documentElement.dataset.theme === "light" ? "#7fa3e0" : "#ffffff";
+  const dot = nySprite(false, color), star = nySprite(true, color);
+  const fl = Array.from({length: Math.min(130, Math.max(80, Math.round(innerWidth / 4)))}, (_, i) => {
+    const big = i % 12 === 0, z = Math.random();
+    return {x: Math.random(), y: Math.random(), big, size: big ? 12 + z * 8 : 3 + z * 6,
+      v: .0012 + z * .0028, a: .35 + z * .55, ph: Math.random() * 6.3, rot: Math.random() * 6.3};
+  });
+  let t = 0, frame = 0;
+  nyTimer = setInterval(() => {
+    if (document.hidden) return;
+    if (cv.width !== innerWidth || cv.height !== innerHeight){ cv.width = innerWidth; cv.height = innerHeight; }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    t += .03;
+    if (frame++ % 5 === 0){ updateSurfaces(); surf.forEach(drawDrift); }
+    for (const f of fl){
+      f.y = (f.y + f.v) % 1;
+      const x = f.x * cv.width + Math.sin(t + f.ph) * f.size * 2, y = f.y * (cv.height + 20) - 10;
+      const py = f.py ?? y; f.py = y;
+      const hit = surfaceAt(x);
+      if (hit){
+        const top = hit.top - depth(hit);
+        if (py < top && y >= top){ addSnow(hit.s, hit.lx, f.big ? 3 : 1.5); f.y = 0; f.x = Math.random(); f.py = undefined; continue; }
+      }
+      ctx.globalAlpha = f.a;
+      if (f.big){
+        ctx.save(); ctx.translate(x, y); ctx.rotate(f.rot + t * .4);
+        ctx.drawImage(star, -f.size / 2, -f.size / 2, f.size, f.size); ctx.restore();
+      } else ctx.drawImage(dot, x, y, f.size, f.size);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = color;
+    for (let i = drops.length - 1; i >= 0; i--){
+      const d = drops[i];
+      d.vy += .35; d.x += d.vx; d.y += d.vy;
+      const hit = d.amt ? surfaceAt(d.x) : null;
+      if (hit && d.y >= hit.top - depth(hit)){ addSnow(hit.s, hit.lx, d.amt); drops.splice(i, 1); continue; }
+      if (d.y > cv.height){ drops.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill();
+    }
+  }, 33);
+}
+nyApply();
 </script>
 </body>
 </html>
