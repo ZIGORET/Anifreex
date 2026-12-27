@@ -44,11 +44,23 @@ header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center
 .stat span{color:var(--dim);font-size:12px}
 .hs{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
 .hs .card{flex:0 0 130px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;padding:4px 16px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:16px;padding:2px 18px}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:15px 0;min-height:54px}
 .row+.row{border-top:1px solid var(--line)}
-.inp{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.row .rl{font-weight:500;min-width:0}
+.row .rl small{display:block;color:var(--dim);font-weight:400;font-size:12.5px;margin-top:2px;line-height:1.35}
+.row .rc{justify-self:end;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.row.wide{grid-template-columns:1fr}
+.row.wide .rc{justify-self:stretch;justify-content:flex-start;padding-top:2px}
+.inp{padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.swt{position:relative;flex:none;width:52px;height:31px;border-radius:999px;border:0;padding:0;cursor:pointer;background:color-mix(in srgb,var(--text) 16%,transparent);transition:background .22s}
+.swt i{position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .22s cubic-bezier(.2,.8,.3,1.15)}
+.swt[aria-checked=true]{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.swt[aria-checked=true] i{transform:translateX(21px)}
+.swd{appearance:none;-webkit-appearance:none;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px 34px 9px 14px;font-size:14px;cursor:pointer;max-width:56vw;background-color:color-mix(in srgb,var(--text) 7%,transparent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f95b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:14px}
+.swd:hover{border-color:var(--acc)}
+.row .rc>input.inp{min-width:190px}
 .sw.on{border-color:var(--text)}
 .ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px}
 main{max-width:1180px;margin:0 auto;padding:18px 18px 110px}
@@ -362,6 +374,18 @@ html.pc .watch>.info img{width:150px}
 .bars i{width:100%;max-width:30px;border-radius:7px 7px 2px 2px;background:var(--text);opacity:.85}.bars small{font-size:9px;color:var(--dim)}
 .prow{display:grid;grid-auto-flow:column;grid-auto-columns:104px;gap:10px;overflow-x:auto}
 .pgal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+.achg{display:grid;grid-template-columns:1fr;gap:10px}
+.ach{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--text) 4%,transparent);opacity:.5}
+.ach.on{opacity:1;border-color:color-mix(in srgb,var(--c) 50%,var(--line));background:color-mix(in srgb,var(--c) 13%,transparent)}
+.ach>i{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.ach.on>i{background:color-mix(in srgb,var(--c) 34%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
+.ach>div{min-width:0;flex:1}
+.ach b{display:block;font-size:14px}
+.ach small{color:var(--dim);font-size:12px}
+.aprog{display:block;height:5px;border-radius:4px;background:color-mix(in srgb,var(--text) 14%,transparent);margin-top:7px;overflow:hidden}
+.aprog i{display:block;height:100%;background:var(--c);border-radius:4px;transition:width .3s}
+.acnt{float:right;font-size:13px;font-weight:600;color:var(--acc)}
+html.pc .achg{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .pt{min-width:0;font-size:13px;display:grid;gap:5px;align-content:start}
 .pt>div{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--card)}
 .pt img{width:100%;height:100%;object-fit:cover}
@@ -538,7 +562,7 @@ const store = {
 };
 let db = store.get("hk:db") || {};
 let tt;
-function toast(t){ if (S.toasts === "0") return; const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); }
+function toast(t, ic){ if (S.toasts === "0") return; const e = $("#toast"); e.innerHTML = (ic ? svg(ic, 18) + " " : "") + esc(t); e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); }
 
 // ---------------------------------- настройки -----------------------------
 // Посредник по умолчанию — вшит в код, чтобы свой плеер работал «из коробки».
@@ -649,7 +673,7 @@ function relVM(r){
   };
 }
 let _dbT = 0;
-const persistDb = () => { clearTimeout(_dbT); _dbT = setTimeout(() => store.set("hk:db", db), 250); };
+const persistDb = () => { clearTimeout(_dbT); _dbT = setTimeout(() => { store.set("hk:db", db); achSync(); }, 250); };
 const flushDb = () => { clearTimeout(_dbT); store.set("hk:db", db); };
 addEventListener("pagehide", flushDb);
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushDb(); });
@@ -671,6 +695,60 @@ function saveRel(v, patch){
 }
 const saveItem = saveRel;
 const dedupe = arr => { const m = new Map(); for (const v of arr) if (v && v.key && !m.has(v.key)) m.set(v.key, v); return [...m.values()]; };
+
+// ---------------------------------- достижения ----------------------------
+// Всё считается и хранится локально. Прогресс — по данным списков (db) и
+// счётчиков событий в hk:ach (серии за день, ночные просмотры).
+const ACH = [
+  {id:"first",  t:"Первый шаг",   d:"Добавить тайтл в список",      ic:"plus",       c:"#3b8def", need:1,   get:s=>s.titles},
+  {id:"list10", t:"Собиратель",   d:"10 тайтлов в списках",         ic:"layers",     c:"#3b8def", need:10,  get:s=>s.titles},
+  {id:"list50", t:"Отаку",        d:"50 тайтлов в списках",         ic:"trophy",     c:"#e89a1e", need:50,  get:s=>s.titles},
+  {id:"fav1",   t:"В сердечке",   d:"Добавить первое избранное",    ic:"heart",      c:"#e5647a", need:1,   get:s=>s.favs},
+  {id:"fav20",  t:"Коллекционер", d:"20 тайтлов в избранном",       ic:"heart-fill", c:"#e5647a", need:20,  get:s=>s.favs},
+  {id:"rate1",  t:"Первый балл",  d:"Поставить первую оценку",      ic:"star",       c:"#e89a1e", need:1,   get:s=>s.ratings},
+  {id:"rate25", t:"Оценщик",      d:"Оценить 25 тайтлов",           ic:"star-fill",  c:"#e89a1e", need:25,  get:s=>s.ratings},
+  {id:"done1",  t:"Финал",        d:"Завершить первый тайтл",       ic:"check",      c:"#2fb877", need:1,   get:s=>s.done},
+  {id:"done10", t:"Триумф",       d:"Завершить 10 тайтлов",         ic:"trophy",     c:"#2fb877", need:10,  get:s=>s.done},
+  {id:"eps10",  t:"Десятка",      d:"Отметить 10 серий",            ic:"play-fill",  c:"#2fb877", need:10,  get:s=>s.eps},
+  {id:"eps100", t:"Сотня серий",  d:"Отметить 100 серий",           ic:"play-fill",  c:"#2fb877", need:100, get:s=>s.eps},
+  {id:"eps500", t:"Легенда",      d:"Отметить 500 серий",           ic:"sparkles",   c:"#a86fe0", need:500, get:s=>s.eps},
+  {id:"day10",  t:"День аниме",   d:"10 серий за один день",        ic:"ffw",        c:"#e89a1e", need:10,  get:s=>s.dayEps},
+  {id:"night",  t:"Ночной зритель", d:"Посмотреть серию после полуночи", ic:"moon",   c:"#7c8cf8", need:1,   get:s=>s.night},
+  {id:"ny",     t:"Новогодний",   d:"Заглянуть в декабре или январе", ic:"tree",     c:"#2fb877", need:1,   get:s=>s.ny}
+];
+function achStats(){
+  const ev = store.get("hk:ach") || {}, all = Object.values(db);
+  const today = new Date().toISOString().slice(0, 10), m = new Date().getMonth();
+  return {
+    titles: all.filter(d => d.status || d.fav).length,
+    favs: all.filter(d => d.fav).length,
+    ratings: all.filter(d => d.rating).length,
+    done: all.filter(d => d.status === "completed").length,
+    eps: +ev.eps || 0,
+    dayEps: ev.day === today ? (+ev.dayEps || 0) : 0,
+    night: +ev.night || 0,
+    ny: (m === 11 || m === 0) ? 1 : 0
+  };
+}
+const achEarned = () => store.get("hk:ach:u") || {};
+// проверяет прогресс, выдаёт новые достижения и показывает уведомление
+function achSync(){
+  const s = achStats(), u = achEarned(); let k = 0;
+  ACH.forEach(a => { if (!u[a.id] && a.get(s) >= a.need){ u[a.id] = Date.now(); const n = k++; setTimeout(() => toast(a.t, a.ic), 250 + n * 1500); } });
+  if (k) store.set("hk:ach:u", u);
+  return u;
+}
+// счётчик отмеченных серий (для «Марафон» и «Ночной зритель»)
+function noteEps(n){
+  if (!(n > 0)) return;
+  const today = new Date().toISOString().slice(0, 10), ev = store.get("hk:ach") || {};
+  ev.eps = (+ev.eps || 0) + n;
+  ev.dayEps = (ev.day === today ? (+ev.dayEps || 0) : 0) + n;
+  ev.day = today;
+  const h = new Date().getHours();
+  if (h >= 0 && h < 5) ev.night = 1;
+  store.set("hk:ach", ev);
+}
 
 // ---------------------------------- вью-хелперы ---------------------------
 const skeleton = () => app.innerHTML = `<div class="grid">${skCards(8)}</div>`;
@@ -1354,9 +1432,10 @@ async function release(key){
   epanel.onclick = e => {
     const mk = e.target.closest("[data-mark]");
     if (mk){
-      let seen = seenOf(db[v.key]);
+      let seen = seenOf(db[v.key]); const before = seen.length;
       if (mk.dataset.mark === "upto") seen = [...new Set([...seen, ...Array.from({length: idx + 1}, (_, i) => i)])];
       else seen = seen.includes(idx) ? seen.filter(i => i !== idx) : [...seen, idx];
+      noteEps(seen.length - before);
       saveItem(v, {seen, maxEp: seen.length ? Math.max(...seen) : null}); renderPanel(); return;
     }
     const b = e.target.closest(".ep"); if (b){ play(+b.dataset.i); closePanel(); }
@@ -1424,7 +1503,9 @@ async function release(key){
     await loadEpisode(curUrl);
     if (location.hash !== here) return;
     const d = db[v.key] || {};
+    const wasSeen = seenOf(d).includes(i);
     const seen = [...new Set([...seenOf(d), i])];
+    if (!wasSeen) noteEps(1);
     saveItem(v, {ep: i, pos: eps[i].position, q: quality, seen, maxEp: Math.max(...seen)});
     logView(v.key, v.title, epName(i));
     sync(); skipDone = ""; skip.hidden = true;   // метки применит updateSkip по ходу времени
@@ -1559,6 +1640,7 @@ let ptab = "stat";
 const PCOL = {watching:"#6fae73", planned:"#a86fae", completed:"#6975ad", postponed:"#dd9f3b", dropped:"#c44f4f"};
 const tile = (d, extra, sub) => `<a class="pt" href="#/release/${esc(d.key)}"><div>${posterImg(d.posterUrl)}${extra}</div><span>${esc(d.title)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</a>`;
 function profile(){
+  achSync();
   const all = Object.values(db), log = store.get("hk:log") || [];
   let since = store.get("hk:since");
   if (!since){ since = Math.min(Date.now(), ...all.map(d => d.ts || Infinity), ...log.map(x => x.ts)); store.set("hk:since", since); }
@@ -1584,8 +1666,12 @@ function profile(){
     <div class="pbox"><h3>Динамика просмотра</h3><div class="bars">${days.map(d => `<div><b>${d.n}</b><i style="height:${d.n ? Math.round(d.n / max * 110) : 8}px"></i><small>${d.l}</small></div>`).join("")}</div></div>
     <div class="pbox"><h3>Просмотрено недавно</h3>${recent.length ? `<div class="prow">${recent.map(d => tile(d, "", "")).join("")}</div>` : '<p class="dim">Пока пусто.</p>'}</div>`;
   const marks = rated.length ? `<div class="pgal">${rated.map(d => tile(d, `<em>${svg("star-fill", 13)} ${d.rating}</em>`, d.ratedAt ? new Date(d.ratedAt).toLocaleDateString("ru") : "")).join("")}</div>` : '<div class="msg">Оценок пока нет. Поставить оценку можно на странице тайтла.</div>';
+  const au = achEarned(), as = achStats(), agot = ACH.filter(a => au[a.id]).length;
+  const ach = `<div class="pbox"><h3>Достижения <span class="acnt">${agot} / ${ACH.length}</span></h3>
+    <div class="achg">${ACH.map(a => { const un = !!au[a.id], cur = Math.min(a.need, a.get(as)), pc = Math.round(cur / a.need * 100);
+      return `<div class="ach${un ? " on" : ""}" style="--c:${a.c}"><i>${svg(a.ic, 22)}</i><div><b>${a.t}</b><small>${a.d}</small>${un ? "" : `<span class="aprog"><i style="width:${pc}%"></i></span>`}</div></div>`; }).join("")}</div></div>`;
   app.innerHTML = `<div class="pf"><div class="phead">${avatarHTML("av")}<h1>${esc(S.name)}</h1><div class="dim">на anifreex с ${new Date(since).toLocaleDateString("ru", {day: "numeric", month: "short", year: "numeric"})}</div><a class="btn" href="#/settings">${svg("edit", 18)} Редактировать профиль</a></div>
-    <div class="ptabs"><button data-pt="stat" class="${ptab === "stat" ? "on" : ""}">Статистика</button><button data-pt="rate" class="${ptab === "rate" ? "on" : ""}">${svg("star", 16)} Оценки</button></div>${ptab === "stat" ? stat : marks}</div>`;
+    <div class="ptabs"><button data-pt="stat" class="${ptab === "stat" ? "on" : ""}">Статистика</button><button data-pt="rate" class="${ptab === "rate" ? "on" : ""}">${svg("star", 16)} Оценки</button><button data-pt="ach" class="${ptab === "ach" ? "on" : ""}">${svg("trophy", 16)} Достижения</button></div>${ptab === "rate" ? marks : ptab === "ach" ? ach : stat}</div>`;
   app.querySelectorAll("[data-pt]").forEach(b => b.onclick = () => { ptab = b.dataset.pt; profile(); });
 }
 
@@ -1672,47 +1758,52 @@ function settings(){
 }
 function settingsAll(){
   const sw = ["", "#e5484d", "#ff7a8a", "#6a47f5", "#2fb877", "#3b8def", "#e89a1e"], th = store.get("hk:theme") || "auto";
-  const row = (t, c) => `<div class="row"><div>${t}</div><div>${c}</div></div>`;
+  const row = (t, c, wide) => `<div class="row${wide ? " wide" : ""}"><div class="rl">${t}</div><div class="rc">${c}</div></div>`;
   const seg = (n, o, v) => `<div class="chips" data-seg="${n}">${o.map(([k, l]) => `<button class="chip${String(v) === String(k) ? " on" : ""}" data-v="${k}">${l}</button>`).join("")}</div>`;
+  const isBool = o => o.length === 2 && o.every(([k]) => k === "0" || k === "1");
+  const dd = (n, o, v) => `<select class="swd" data-dd="${n}" aria-label="${n}">${o.map(([k, l]) => `<option value="${k}"${String(v) === String(k) ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+  const tog = (n, v) => `<button class="swt" data-tg="${n}" role="switch" aria-checked="${String(v) === "1"}" aria-label="${n}"><i></i></button>`;
+  // переключатель для «Вкл/Выкл», выпадающий список для остального
+  const pick = (n, o, v) => isBool(o) ? tog(n, v) : dd(n, o, v);
   app.innerHTML = `<h2 style="margin-top:0">Настройки</h2>
   <div class="panel">${row("Имя", `<input class="inp" id="nm2" value="${esc(S.name)}" maxlength="24" aria-label="Имя">`)}
     ${row("Аватар", `${avatarHTML("avpre")}<button class="btn" id="avup">Загрузить фото</button>${S.avatarImg ? '<button class="btn" id="avrm">Убрать фото</button>' : ""}`)}
-    ${row("Или значок", seg("avatar", AVATARS.map(a => [a, svg(a, 24)]), S.avatar))}</div>
-  <div class="panel">${row("Тема", seg("theme", [["auto", "Авто"], ["dark", "Тёмная"], ["light", "Светлая"], ["amoled", "AMOLED"]], th))}
-    ${row("Плотность", seg("dens", [["", "Обычная"], ["2", "Крупно"], ["4", "Мелко"]], S.dens || ""))}
-    ${row("Списки релизов", seg("lview", [["grid", "Сеткой"], ["list", "Списком"]], S.lview || "grid"))}
-    ${row("Вкладка по умолчанию", seg("deftab", [["all", "Все"], ["fav", "Избранное"], ...Object.entries(ST)], S.deftab || "all"))}
-    ${row("Масштаб интерфейса", seg("scale", [["90", "90%"], ["100", "100%"], ["110", "110%"], ["125", "125%"]], S.scale || "100"))}
-    ${row("Всплывающие сообщения", seg("toasts", [["1", "Вкл"], ["0", "Выкл"]], S.toasts || "1"))}
-    ${row("Проверка новых серий", seg("newEps", [["1", "Вкл"], ["0", "Выкл"]], S.newEps || "1"))}
-    ${OPTS.map(o => row(o[0], seg(o[1], o[2], optv(o[1])))).join("")}
-    ${row("Режим ПК", seg("pc", [["auto", "Авто"], ["1", "Вкл"], ["0", "Выкл"]], S.pc || "auto"))}
-    ${row("Новогоднее оформление", seg("newyear", [["1", "Вкл"], ["0", "Выкл"]], S.newyear === false ? "0" : "1"))}
-    ${row("Neubrutalism", seg("brut", [["", "Выкл"], ["yellow", "Банан"], ["pink", "Жвачка"], ["mint", "Мята"], ["night", "Ночь"]], S.brut || ""))}
-    ${row("Стеклянный вид", seg("glass", [["1", "Вкл"], ["0", "Выкл"]], S.glass === false ? "0" : "1"))}
-    ${row("Цвет", `<div class="chips" data-seg="accent">${sw.map(c => `<button class="sw${S.accent === c ? " on" : ""}" data-v="${c}" aria-label="Цвет" style="background:${c || "linear-gradient(135deg,#e5484d,#ff8f8f)"}"></button>`).join("")}</div>`)}</div>
-  <div class="panel">${row("Качество", seg("q", QUAL.map(q => [q, q]), S.q))}
-    ${row("Озвучка", seg("voice", VOICES, S.voice))}
-    ${row("Автоплей серий", seg("autoplay", [["1", "Вкл"], ["0", "Выкл"]], S.autoplay === false ? "0" : "1"))}
-    ${row("Свой плеер", seg("own", [["1", "Вкл"], ["0", "Выкл"]], S.own === false ? "0" : "1"))}
+    ${row("Или значок", seg("avatar", AVATARS.map(a => [a, svg(a, 24)]), S.avatar), true)}</div>
+  <div class="panel">${row("Тема", pick("theme", [["auto", "Авто"], ["dark", "Тёмная"], ["light", "Светлая"], ["amoled", "AMOLED"]], th))}
+    ${row("Плотность", pick("dens", [["", "Обычная"], ["2", "Крупно"], ["4", "Мелко"]], S.dens || ""))}
+    ${row("Списки релизов", pick("lview", [["grid", "Сеткой"], ["list", "Списком"]], S.lview || "grid"))}
+    ${row("Вкладка по умолчанию", pick("deftab", [["all", "Все"], ["fav", "Избранное"], ...Object.entries(ST)], S.deftab || "all"))}
+    ${row("Масштаб интерфейса", pick("scale", [["90", "90%"], ["100", "100%"], ["110", "110%"], ["125", "125%"]], S.scale || "100"))}
+    ${row("Всплывающие сообщения", pick("toasts", [["1", "Вкл"], ["0", "Выкл"]], S.toasts || "1"))}
+    ${row("Проверка новых серий", pick("newEps", [["1", "Вкл"], ["0", "Выкл"]], S.newEps || "1"))}
+    ${OPTS.map(o => row(o[0], pick(o[1], o[2], optv(o[1])))).join("")}
+    ${row("Режим ПК", pick("pc", [["auto", "Авто"], ["1", "Вкл"], ["0", "Выкл"]], S.pc || "auto"))}
+    ${row("Новогоднее оформление", pick("newyear", [["1", "Вкл"], ["0", "Выкл"]], S.newyear === false ? "0" : "1"))}
+    ${row("Neubrutalism", pick("brut", [["", "Выкл"], ["yellow", "Банан"], ["pink", "Жвачка"], ["mint", "Мята"], ["night", "Ночь"]], S.brut || ""))}
+    ${row("Стеклянный вид", pick("glass", [["1", "Вкл"], ["0", "Выкл"]], S.glass === false ? "0" : "1"))}
+    ${row("Цвет", `<div class="chips" data-seg="accent">${sw.map(c => `<button class="sw${S.accent === c ? " on" : ""}" data-v="${c}" aria-label="Цвет" style="background:${c || "linear-gradient(135deg,#e5484d,#ff8f8f)"}"></button>`).join("")}</div>`, true)}</div>
+  <div class="panel">${row("Качество", pick("q", QUAL.map(q => [q, q]), S.q))}
+    ${row("Озвучка", pick("voice", VOICES, S.voice))}
+    ${row("Автоплей серий", pick("autoplay", [["1", "Вкл"], ["0", "Выкл"]], S.autoplay === false ? "0" : "1"))}
+    ${row("Свой плеер", pick("own", [["1", "Вкл"], ["0", "Выкл"]], S.own === false ? "0" : "1"))}
     ${row("Свой посредник", `<input class="inp" id="proxyInp" style="min-width:230px" placeholder="не задан — публичные прокси" value="${esc(S.proxy || "")}" aria-label="Адрес CORS-посредника">`)}
-    <p class="dim" style="margin:6px 0 0">По умолчанию уже вшит встроенный посредник — менять ничего не нужно. Свой адрес (Cloudflare Worker, см. worker/ в репозитории) полезен, если встроенный заблокирован. Очисти поле — включится публичная цепочка прокси с авто-откатом на резервный плеер.</p>
-    ${row("Скорость", seg("rate", [["0.75", "0.75×"], ["1", "1×"], ["1.25", "1.25×"], ["1.5", "1.5×"], ["2", "2×"]], S.rate || "1"))}
-    ${row("Пропуск заставок", seg("skip", [["auto", "Авто"], ["btn", "Кнопкой"], ["off", "Выкл"]], S.skip || "auto"))}</div>
-  <div class="panel">${row("Прогресс-бар", seg("prog", [["1", "Вкл"], ["0", "Выкл"]], S.prog === false ? "0" : "1"))}
-    ${row("Сезоны и похожее", seg("related", [["1", "Вкл"], ["0", "Выкл"]], S.related === false ? "0" : "1"))}
-    ${row("Кнопка «Случайное»", seg("rnd", [["1", "Вкл"], ["0", "Выкл"]], S.rnd === false ? "0" : "1"))}
-    ${row("Скрывать просмотренные", seg("hideSeen", [["1", "Да"], ["0", "Нет"]], S.hideSeen === true ? "1" : "0"))}</div>
+    <p class="dim" style="margin:6px 0 10px">По умолчанию уже вшит встроенный посредник — менять ничего не нужно. Свой адрес (Cloudflare Worker, см. worker/ в репозитории) полезен, если встроенный заблокирован. Очисти поле — включится публичная цепочка прокси с авто-откатом на резервный плеер.</p>
+    ${row("Скорость", pick("rate", [["0.75", "0.75×"], ["1", "1×"], ["1.25", "1.25×"], ["1.5", "1.5×"], ["2", "2×"]], S.rate || "1"))}
+    ${row("Пропуск заставок", pick("skip", [["auto", "Авто"], ["btn", "Кнопкой"], ["off", "Выкл"]], S.skip || "auto"))}</div>
+  <div class="panel">${row("Прогресс-бар", pick("prog", [["1", "Вкл"], ["0", "Выкл"]], S.prog === false ? "0" : "1"))}
+    ${row("Сезоны и похожее", pick("related", [["1", "Вкл"], ["0", "Выкл"]], S.related === false ? "0" : "1"))}
+    ${row("Кнопка «Случайное»", pick("rnd", [["1", "Вкл"], ["0", "Выкл"]], S.rnd === false ? "0" : "1"))}
+    ${row("Скрывать просмотренные", pick("hideSeen", [["1", "Да"], ["0", "Нет"]], S.hideSeen === true ? "1" : "0"))}</div>
   <div class="panel">${row("Разработчик", `<a class="btn" href="https://t.me/zigoretoff" target="_blank" rel="noopener">${svg("send", 18)} Канал разработчика</a>`)}</div>
   ${Object.keys(db).length && Date.now() - (store.get("hk:lastExp") || 0) > 30 * 864e5 ? '<div class="panel"><div class="row"><div>Резервная копия давно не делалась</div><button class="btn pri" id="exp2">Сохранить копию</button></div></div>' : ""}
   <div class="panel">${row("Данные", '<button class="btn" id="exp">Экспорт</button> <button class="btn" id="imp">Импорт</button> <button class="btn" id="clr">Очистить</button>')}</div>
   <div class="panel">${row("Импорт списков", '<button class="btn" id="anxt0">Импорт списка</button>')}
     <div id="anxp" hidden>
       <p class="dim" style="margin:8px 0">Поддерживаются: CSV-файлы списков (колонки статуса и избранного переносятся), текстовые списки, JSON и бэкап этого приложения. Кодировка UTF-8 или Windows-1251. Файл распознаётся сразу, импорт запускается кнопкой.</p>
-      <div class="row"><div>Статус для тайтлов без статуса</div><select id="anxdef" class="inp">
-        <option value="planned" selected>В планах</option><option value="watching">Смотрю</option><option value="completed">Просмотрено</option><option value="postponed">Отложено</option><option value="dropped">Брошено</option></select></div>
+      <div class="row"><div class="rl">Статус для тайтлов без статуса</div><div class="rc"><select id="anxdef" class="inp">
+        <option value="planned" selected>В планах</option><option value="watching">Смотрю</option><option value="completed">Просмотрено</option><option value="postponed">Отложено</option><option value="dropped">Брошено</option></select></div></div>
       <div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="anxskip" checked> Не менять тайтлы, которые уже в списках</label></div>
-      <div class="row"><input type="file" id="anxf" accept=".csv,.txt,text/csv,text/plain" hidden><button class="btn" id="anxfb">Выбрать файл</button><button class="btn pri" id="anxgo">Импортировать</button></div>
+      <div class="row"><div class="rl">Файл списка</div><div class="rc"><input type="file" id="anxf" accept=".csv,.txt,text/csv,text/plain" hidden><button class="btn" id="anxfb">Выбрать файл</button><button class="btn pri" id="anxgo">Импортировать</button></div></div>
       <textarea id="anxtx" class="inp" rows="5" style="width:100%" placeholder="или вставьте список сюда"></textarea>
       <div class="dim" id="anxst"></div>
     </div>
@@ -1727,9 +1818,7 @@ function settingsAll(){
     S.proxy = e.target.value.trim().replace(/\/+$/, ""); saveS();
     toast(S.proxy ? "Адрес посредника сохранён" : "Публичные прокси — по умолчанию");
   };
-  app.onclick = e => {
-    const b = e.target.closest("[data-v]"), g = b && b.closest("[data-seg]"); if (!g) return;
-    const n = g.dataset.seg, v = b.dataset.v;
+  function setOpt(n, v){
     if (n === "theme") setTheme(v);
     else if (n === "accent") { S.accent = v; setAccent(v); }
     else if (n === "dens") { S.dens = v; setDens(v); }
@@ -1738,7 +1827,17 @@ function settingsAll(){
     else if (n === "voice") S.voice = v;
     else if (n === "autoplay" || n === "prog" || n === "related" || n === "rnd" || n === "hideSeen" || n === "glass" || n === "newyear" || n === "own") { S[n] = v === "1"; if (n === "newyear") nyApply(); if (n === "glass") setGlass(S.glass); }
     else { S[n] = v; if (n === "avatar") S.avatarImg = ""; }
-    saveS(); settings();
+    saveS();
+  }
+  app.onclick = e => {
+    const tg = e.target.closest("[data-tg]");
+    if (tg){ setOpt(tg.dataset.tg, tg.getAttribute("aria-checked") === "true" ? "0" : "1"); settings(); return; }
+    const b = e.target.closest("[data-v]"), g = b && b.closest("[data-seg]"); if (!g) return;
+    setOpt(g.dataset.seg, b.dataset.v); settings();
+  };
+  app.onchange = e => {
+    const sel = e.target.closest("[data-dd]"); if (!sel) return;
+    setOpt(sel.dataset.dd, sel.value); settings();
   };
   $("#avup").onclick = () => $("#avfile").click();
   $("#avfile").onchange = e => {
@@ -1756,7 +1855,7 @@ function settingsAll(){
   const e2 = $("#exp2"); if (e2) e2.onclick = () => $("#exp").click();
   $("#imp").onclick = () => $("#file").click();
   $("#file").onchange = async e => {
-    try { const j = JSON.parse(await e.target.files[0].text()); db = j.db || {}; Object.assign(S, j.S || {}); store.set("hk:db", db); saveS(); setAccent(S.accent); setDens(S.dens); setTheme(store.get("hk:theme") || "auto"); pcApply(); toast("Данные загружены"); settings(); }
+    try { const j = JSON.parse(await e.target.files[0].text()); db = j.db || {}; Object.assign(S, j.S || {}); store.set("hk:db", db); saveS(); setAccent(S.accent); setDens(S.dens); setTheme(store.get("hk:theme") || "auto"); pcApply(); toast("Данные загружены"); achSync(); settings(); }
     catch(x){ toast("Не удалось прочитать файл"); }
   };
   $("#clr").onclick = () => { if (confirm("Удалить все списки и историю?")) { db = {}; store.set("hk:db", db); store.set("hk:hist", []); toast("Всё очищено"); } };
@@ -2001,7 +2100,7 @@ function bar(show){
 let cleanup = () => {};
 function route(){
   cleanup(); cleanup = () => {};
-  app.onclick = null;
+  app.onclick = null; app.onchange = null;
   const h = location.hash || "#/";
   const rm = h.match(/^#\/release\/(.+)$/), sm = h.match(/^#\/search(?:\/(.*))?$/), lm = h.match(/^#\/list\/?(\w*)$/), cm = h.startsWith("#/catalog");
   const page = rm ? "" : sm ? "search" : lm ? "list" : h === "#/profile" ? "profile" : h === "#/settings" ? "settings" : cm ? "catalog" : "home";
@@ -2022,6 +2121,7 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 route();
+achSync();
 
 // ---------------------------------- быстрые действия и новые серии -------
 function openQuick(c){
