@@ -22,7 +22,7 @@
 [data-theme=dark]{--bg:#0a0c16;--card:#171b33;--line:#262b4d;--text:#eef0ff;--dim:#8f95b8;--acc:#e5484d;--acc2:#ff7a8a;color-scheme:dark}
 [data-theme=light]{--bg:#f5f4fb;--card:#fff;--line:#e2e0f0;--text:#1b1a2e;--dim:#6b6985;--acc:#d92d3f;--acc2:#ff6b81;color-scheme:light}
 [data-theme=amoled]{--bg:#000;--card:#111117;--line:#242430;--text:#f2f3ff;--dim:#8f95b8;--acc:#ff4d5e;--acc2:#ff8f6b;color-scheme:dark}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:var(--text);font:400 15px/1.55 var(--font);background:radial-gradient(900px 420px at 85% -120px,color-mix(in srgb,var(--acc) 24%,transparent),transparent),var(--bg);min-height:100vh}
 a{color:inherit;text-decoration:none}
 button,select,input{font:inherit;color:var(--text)}
@@ -80,7 +80,38 @@ h2 button{margin-left:auto}
 @media(min-width:960px){.watch{grid-template-columns:1fr 320px}}
 .stage{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .stage video,.stage iframe{width:100%;height:100%;border:0;display:block}
-#skip{position:absolute;right:14px;bottom:64px;display:none}
+.tapx{position:absolute;inset:0;z-index:2;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tapx[hidden]{display:none}
+.spd{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:7;padding:6px 14px;border-radius:999px;background:#000a;color:#fff;font:600 13px var(--font);pointer-events:none;backdrop-filter:blur(4px)}
+.spd[hidden]{display:none}
+#skip{position:absolute;right:14px;bottom:64px;display:none;z-index:6}
+/* --- свой плеер: видео и контролы --- */
+.stage[data-mode=own]{cursor:default}
+.stage video[hidden],.stage iframe[hidden]{display:none}
+.pctl{position:absolute;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000c 45%);color:#fff;transition:opacity .18s,transform .18s}
+.pctl[hidden]{display:none}
+.pctl.hide{opacity:0;transform:translateY(10px);pointer-events:none}
+.pctl button{border:0;background:none;color:#fff;cursor:pointer;font-size:17px;min-width:34px;height:34px;display:grid;place-items:center;border-radius:9px}
+.pctl button:hover{background:#fff3}
+.pctl .t{min-width:42px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:#e8e8ff}
+.pctl .seek{flex:1;height:24px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.pctl .seek i{position:relative;display:block;width:100%;height:5px;border-radius:999px;background:#fff4}
+.pctl .seek b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--acc);width:0}
+.pctl .seek b::after{content:"";position:absolute;right:-6px;top:50%;width:13px;height:13px;transform:translateY(-50%);border-radius:50%;background:#fff}
+.pctl select{border:0;background:#0007;color:#fff;border-radius:8px;padding:5px 6px;font-size:12px}
+.pctl input[type=range]{width:64px;accent-color:var(--acc)}
+.ptool{display:flex;align-items:center;gap:8px;position:absolute;right:12px;top:12px;z-index:8}
+.pdbl{position:absolute;top:22%;z-index:9;padding:4px 12px;border-radius:999px;background:#000a;color:#fff;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s}
+.pdbl.on{opacity:1}
+.pbig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;width:66px;height:66px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:26px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
+.pbig[hidden]{display:none}
+/* Кнопка ×2 для резервного (Kodik-iframe) плеера: компактная, в углу, чтобы не
+   перехватывать тапы по видео — иначе у Kodik не прячется панель управления. */
+.p2x{position:absolute;right:14px;top:14px;z-index:8;padding:6px 12px;border-radius:999px;border:1px solid #ffffff40;background:#0009;color:#fff;font:600 12px var(--font);cursor:pointer;backdrop-filter:blur(4px)}
+.p2x[hidden]{display:none}
+.p2x.on{background:var(--acc);border-color:transparent}
+@media(max-width:640px){.pctl{gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.pctl input[type=range]{display:none}.pctl button{min-width:30px}}
+.stage:fullscreen,.stage:-webkit-full-screen{aspect-ratio:auto;border-radius:0}
 .bar{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
 .bar select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -99,7 +130,7 @@ h2 button{margin-left:auto}
 .msg{padding:40px 16px;text-align:center;color:var(--dim)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;transition:.25s;z-index:50;font-weight:500}
 #toast.on{opacity:1;transform:translateX(-50%)}
-.pmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:22px;color:#9aa0c0;font-size:14px;background:#05060c;z-index:1}
+.pmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:22px;color:#9aa0c0;font-size:14px;background:#05060c;z-index:5}
 @media(max-width:640px){.hero img{display:none}.info img{width:90px}}
 </style>
 <style>
@@ -128,7 +159,7 @@ main{padding-bottom:190px}
 .tabs a{flex:1;flex-direction:row;justify-content:center;gap:6px;padding:10px;border-radius:999px;font-size:13px}
 .tabs a span{display:none}.tabs a.on{flex:2.2;color:var(--text);background:color-mix(in srgb,var(--acc) 28%,transparent)}.tabs a.on span{display:inline}
 .tabs>a{flex:0 0 56px;height:56px;background:var(--card);box-shadow:0 8px 28px #0006}.tabs>a.on{flex:0 0 56px}.tabs>a span{display:none!important}
-#cont{position:fixed;z-index:29;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);width:min(460px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:999px;background:var(--card);box-shadow:0 8px 28px #0007}
+#cont{position:fixed;z-index:29;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);width:min(460px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:999px;background:var(--card);box-shadow:0 8px 28px #0007;cursor:pointer}
 #cont[hidden]{display:none}#cont i{flex:0 0 48px;height:48px;border-radius:50%;background:center/cover}
 #cont div{flex:1;min-width:0;font-size:12px;color:var(--dim)}#cont b{display:block;color:var(--text);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cont a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}#cont button{border:0;background:none;cursor:pointer}
@@ -210,7 +241,8 @@ html[data-dens="4"] .hs .card{flex:0 0 110px}
 .prog{margin-top:10px;padding:10px 14px;border-radius:16px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--dim);
   background:color-mix(in srgb,var(--card) 52%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
 .prog[hidden]{display:none}
-.prog .track{flex:1;height:6px;border-radius:999px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;min-width:60px}
+.prog .track{position:relative;flex:1;height:6px;border-radius:999px;background:color-mix(in srgb,var(--text) 12%,transparent);min-width:60px;cursor:pointer;touch-action:none}
+.prog .track::after{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px}
 .prog .track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
 .prog b{color:var(--text);font-weight:600}
 .tg{cursor:pointer}
@@ -432,7 +464,7 @@ let tt;
 function toast(t){ if (S.toasts === "0") return; const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); }
 
 // ---------------------------------- настройки -----------------------------
-const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, ...(store.get("hk:set") || {})};
+const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:"", rate:"1", ...(store.get("hk:set") || {})};
 const saveS = () => store.set("hk:set", S);
 const avatarHTML = cls => `<div class="${cls}">${S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : esc(S.avatar)}</div>`;
 const THEMES = ["dark", "light", "amoled"];
@@ -763,7 +795,28 @@ async function release(key){
   const tags = [v.year, v.statusName, v.kind, v.eps ? v.eps + " эп." : "", v.studio, ...v.genres.slice(0, 8)].filter(Boolean);
 
   app.innerHTML = `<div class="watch"><div>
-    <div class="stage"><iframe id="fr" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe><div class="pmsg" id="pmsg">Выберите озвучку и серию</div><button class="btn pri" id="skip" hidden></button></div>
+    <div class="stage">
+      <video id="vd" playsinline webkit-playsinline crossorigin="anonymous" hidden></video>
+      <iframe id="fr" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe>
+      <button class="pbig" id="pbig" hidden aria-label="Плей">▶</button>
+      <div class="pdbl" id="pdbl"></div>
+      <div class="pctl" id="pctl" hidden>
+        <button id="pPlay" aria-label="Плей/пауза">▶</button>
+        <span class="t" id="pT">0:00</span>
+        <div class="seek" id="pSeek"><i><b id="pFill"></b></i></div>
+        <span class="t" id="pD">—</span>
+        <button id="pMute" aria-label="Звук">🔊</button>
+        <input id="pVol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость">
+        <select id="pRate" aria-label="Скорость"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+        <button id="pPip" aria-label="Картинка в картинке">⧉</button>
+        <button id="pFull" aria-label="Полный экран">⛶</button>
+      </div>
+      <div class="tapx" id="tapx" hidden></div>
+      <div class="pmsg" id="pmsg">Выберите озвучку и серию</div>
+      <div class="spd" id="spd" hidden>▶▶ 2×</div>
+      <button class="btn pri" id="skip" hidden></button>
+      <button class="p2x" id="p2x" hidden aria-label="Ускорение ×2">×2</button>
+    </div>
     <div class="pbar glass">
       <button class="nb" id="prev" aria-label="Предыдущая серия" title="Предыдущая серия">‹</button>
       <button class="epick" id="epick" aria-label="Выбрать серию"><span id="eplab">…</span><i>▾</i></button>
@@ -771,6 +824,7 @@ async function release(key){
       <select id="ts" aria-label="Озвучка"></select>
       <select id="ss" aria-label="Плеер"></select>
       <select id="qs" aria-label="Качество"></select>
+      <button class="nb" id="fsBtn" aria-label="Полный экран" title="Полный экран">⛶</button>
       <button class="nb" id="openlink" aria-label="Открыть в новой вкладке" title="Открыть источник в новой вкладке">↗</button>
       <button class="nb" id="retryBtn" aria-label="Повторить" title="Повторить">↻</button>
     </div>
@@ -794,20 +848,271 @@ async function release(key){
   const fr = $("#fr"), pmsg = $("#pmsg"), ts = $("#ts"), ss = $("#ss"), qs = $("#qs"), skip = $("#skip");
   const epanel = $("#epanel"), epick = $("#epick"), eplab = $("#eplab"), nextcard = $("#nextcard"), nextlab = $("#nextlab");
   const sb = $("#stbtn"), fb = $("#favbtn"), sm = $("#stmenu");
+  const tapx = $("#tapx"), spd = $("#spd"), fsb = $("#fsBtn");
+  const vd = $("#vd"), pctl = $("#pctl"), pdblEl = $("#pdbl"), pbig = $("#pbig"), stageEl = $(".stage"), p2x = $("#p2x");
   qs.innerHTML = QUAL.map(q => `<option${q === quality ? " selected" : ""}>${q}</option>`).join("");
   ts.innerHTML = trs.length ? trs.map((t, i) => `<option value="${i}">${esc(t.name || ("Озвучка " + (i + 1)))}</option>`).join("") : '<option>Нет озвучек</option>';
   ts.value = String(ti);
 
   let srcs = [], si = 0, eps = [], idx = 0, segments = null, curTime = 0, dur = 0, curUrl = "";
 
+  // ---------------------- свой плеер (video + hls.js) ---------------------
+  // Поток Kodik играется напрямую (CORS открыт), но два шага резолва (страница
+  // Kodik и /ftor) закрыты CORS. Прячем их одним из двух способов:
+  //   • свой посредник (Cloudflare Worker) — если задан адрес в настройках;
+  //   • публичная цепочка CORS-прокси — по умолчанию, без настройки.
+  // Если ни один способ не сработал — автоматически откатываемся на прежний
+  // iframe Kodik.
+  let hls = null;          // активный экземпляр hls.js
+  let ownMode = false;     // играет свой плеер (иначе — резервный iframe)
+  let curLinks = {};       // разрешённые качества текущей серии: {"720":"https://…"}
+  let lastRes = 0;         // когда последний раз сохраняли позицию просмотра
+  let ctlTimer = 0;        // таймер автоскрытия панели управления
+  let iframeRate = 1;      // скорость резервного (Kodik) плеера: 1 или 2
+  const proxyURL = () => String(S.proxy || "").trim().replace(/\/+$/, "");
+  const useOwn = () => S.own !== false;   // свой плеер включён по умолчанию
+  const qkey = q => String(q || "").replace(/p$/i, "");   // "720p" -> "720"
+
+  // Публичные CORS-прокси (URL-шаблоны): пробуем по очереди, пока не ответит.
+  // Бесплатные сервисы нестабильны (401/429/520/таймаут), поэтому их несколько.
+  // Если задан свой посредник (S.proxy) — публичная цепочка не используется.
+  const PUB_PROXIES = [
+    u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+    u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u),
+    u => "https://corsproxy.io/?url=" + encodeURIComponent(u),
+    u => "https://cors.eu.org/" + u,
+    u => "https://test.cors.workers.dev/?" + u,
+    u => "https://proxy.corsfix.com/?" + u
+  ];
+
+  // Kodik кодирует ссылки на поток через ROT18 + base64 — обратное преобразование.
+  function rot18decode(str){
+    const rotated = String(str).replace(/[a-zA-Z]/g, ch => {
+      const upper = ch <= "Z";
+      let c = ch.charCodeAt(0) + 18;
+      const lim = upper ? 90 : 122;
+      if (!(lim >= c)) c -= 26;
+      return String.fromCharCode(c);
+    });
+    try { return atob(rotated); } catch(e){ return ""; }
+  }
+
+  // Резолв ссылки Kodik через один публичный GET-прокси:
+  // страница Kodik -> urlParams -> GET /ftor?… -> JSON links -> ROT18-декод.
+  async function resolveViaProxy(kodikUrl, prox){
+    const clean = String(kodikUrl).split("?")[0];
+    const page = await fetchT(prox(clean), {}, 15000);
+    if (!page.ok) throw new Error("страница " + page.status);
+    const html = await page.text();
+    const m = html.match(/urlParams\s*=\s*'([^']+)'/);
+    if (!m) throw new Error("нет urlParams");
+    const p = JSON.parse(m[1]);
+    const seg = new URL(clean).pathname.split("/").filter(Boolean);
+    if (seg.length < 3) throw new Error("незнакомый формат ссылки");
+    const qs = new URLSearchParams({
+      d: p.d, d_sign: p.d_sign, pd: p.pd, pd_sign: p.pd_sign,
+      ref: p.ref || "", ref_sign: p.ref_sign || "",
+      bad_user: "false", cdn_is_working: "true",
+      type: seg[0], id: seg[1], hash: seg[2]
+    });
+    const r = await fetchT(prox("https://kodikplayer.com/ftor?" + qs.toString()), {}, 15000);
+    if (!r.ok) throw new Error("/ftor " + r.status);
+    const j = await r.json();
+    const qualities = {};
+    for (const [q, arr] of Object.entries(j.links || {}))
+      if (arr && arr[0] && arr[0].src) qualities[q] = fix(rot18decode(arr[0].src));
+    if (!Object.keys(qualities).length) throw new Error("нет качеств");
+    return { default: j.default, qualities };
+  }
+
+  // Резолв потока: свой посредник, иначе — перебор публичных прокси.
+  async function resolveStream(url){
+    const target = withQuality(url, quality);
+    const host = proxyURL();
+    if (host){
+      const r = await fetchT(host + "/resolve?url=" + encodeURIComponent(target), {}, 20000);
+      const d = await r.json();
+      if (!d || !d.ok) throw new Error((d && d.error) || "посредник не ответил");
+      if (!d.qualities || !Object.keys(d.qualities).length) throw new Error("нет доступных качеств");
+      return { default: d.default, qualities: d.qualities };
+    }
+    let lastErr;
+    for (const prox of PUB_PROXIES){
+      try { return await resolveViaProxy(target, prox); }
+      catch(e){ lastErr = e; }
+    }
+    throw lastErr || new Error("публичные прокси недоступны");
+  }
+
+  // hls.js подтягиваем с CDN при первом запуске своего плеера
+  let hlsReady = null;
+  function loadHls(){
+    if (window.Hls) return Promise.resolve();
+    if (hlsReady) return hlsReady;
+    hlsReady = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+      s.async = true;
+      s.onload = () => res();
+      s.onerror = () => { hlsReady = null; rej(new Error("не удалось загрузить hls.js")); };
+      document.head.appendChild(s);
+    });
+    return hlsReady;
+  }
+  function destroyHls(){ if (hls){ try { hls.destroy(); } catch(e){} hls = null; } }
+
+  // позиция просмотра (в секундах) — «продолжить с места»
+  const resKey = () => { const p = eps[idx] && eps[idx].position; return p == null ? null : v.key + "|" + p; };
+  function resumeSeek(){ const k = resKey(); if (!k) return 0; const all = store.get("hk:res") || {}; return +(all[k] || 0); }
+  function saveResume(){
+    if (!ownMode || !vd.currentTime) return;
+    const k = resKey(); if (!k) return;
+    const all = store.get("hk:res") || {};
+    all[k] = Math.floor(vd.currentTime || 0);
+    const ks = Object.keys(all);
+    if (ks.length > 500) ks.slice(0, ks.length - 500).forEach(x => delete all[x]);
+    store.set("hk:res", all);
+  }
+
+  function fullscreen(el){
+    const doc = document, has = doc.fullscreenElement || doc.webkitFullscreenElement;
+    if (has){ (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc); return; }
+    const rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (rq){ try { const p = rq.call(el); if (p && p.catch) p.catch(() => {}); } catch(_){} }
+  }
+
+  function paintCtl(){
+    if (!ownMode) return;
+    const cur = vd.currentTime || 0, d = vd.duration || dur || 0;
+    curTime = cur; if (d) dur = d;
+    $("#pPlay").textContent = vd.paused ? "▶" : "❚❚";
+    $("#pT").textContent = fmt(cur);
+    $("#pD").textContent = d ? fmt(d) : "—";
+    $("#pFill").style.width = d ? Math.min(100, cur / d * 100) + "%" : "0";
+    $("#pMute").textContent = (vd.muted || !vd.volume) ? "🔇" : "🔊";
+    const vol = $("#pVol"); if (document.activeElement !== vol) vol.value = vd.muted ? 0 : vd.volume;
+    const sel = $("#pRate"), rr = String(vd.playbackRate);
+    if ([...sel.options].some(o => o.value === rr)) sel.value = rr;
+  }
+  function showCtl(){ if (!ownMode) return; pctl.classList.remove("hide"); clearTimeout(ctlTimer); if (!vd.paused) hideCtlSoon(); }
+  function hideCtlSoon(){ clearTimeout(ctlTimer); ctlTimer = setTimeout(() => { if (ownMode && !vd.paused && pmsg.style.display === "none") pctl.classList.add("hide"); }, 3200); }
+
+  function paintQualities(labels){
+    const list = labels.slice().sort((a, b) => parseInt(b) - parseInt(a));
+    if (!list.includes(quality)) quality = list[0] || quality;
+    qs.innerHTML = list.map(l => `<option>${l}</option>`).join("");
+    qs.value = quality;
+  }
+
+  // Запуск разрешённого потока: hls.js (или нативный HLS в Safari)
+  async function openStream(links, key, keepTime){
+    const src = links[key]; if (!src) throw new Error("нет ссылки на поток");
+    const keep = keepTime ? (vd.currentTime || 0) : 0;
+    await loadHls();
+    if (location.hash !== here) return;
+    destroyHls();
+    curLinks = links;
+    ownMode = true;
+    try { vd.pause(); } catch(e){}
+    vd.hidden = false; fr.hidden = true; fr.src = "about:blank";
+    stageEl.dataset.mode = "own";
+    pctl.hidden = false; pctl.classList.remove("hide"); pbig.hidden = true; tapx.hidden = false; p2x.hidden = true;
+    pmsg.style.display = "none";
+    if (window.Hls && window.Hls.isSupported()){
+      hls = new window.Hls({maxBufferLength: 30});
+      hls.on(window.Hls.Events.ERROR, (_e, data) => {
+        if (data && data.fatal && ownMode){ toast("Поток прервался — включаю резерв"); toIframe(curUrl); }
+      });
+      hls.loadSource(src); hls.attachMedia(vd);
+    } else {
+      vd.src = src;   // нативный HLS (Safari, iOS)
+    }
+    const rs = keep > 3 ? keep : resumeSeek();
+    vd.onloadedmetadata = () => {
+      dur = vd.duration || 0;
+      if (rs > 3 && (!dur || rs < dur - 5)){ try { vd.currentTime = rs; } catch(e){} }
+      paintCtl();
+    };
+    vd.playbackRate = +S.rate || 1;
+    paintQualities(Object.keys(links).map(k => (/p$/i.test(k) ? k : k + "p")));
+    try { await vd.play(); playing = true; } catch(e){ playing = false; pbig.hidden = false; }
+    paintCtl(); showCtl();
+  }
+
+  // Резерв: прежний iframe Kodik. Оверлей-жестов (tapx) здесь НЕ используем —
+  // иначе он перехватывает тапы, и у Kodik не прячется панель управления, а сама
+  // кнопка паузы «залипает». Управление отдаём нативному плееру, а ускорение ×2
+  // выносим в отдельную кнопку p2x в углу.
+  function toIframe(url){
+    ownMode = false; destroyHls(); clearTimeout(ctlTimer); curLinks = {};
+    try { vd.pause(); } catch(e){}
+    vd.hidden = true; fr.hidden = false;
+    stageEl.dataset.mode = "";
+    pctl.hidden = true; pctl.classList.remove("hide"); pbig.hidden = true; tapx.hidden = true;
+    pmsg.style.display = "none";
+    iframeRate = 1;
+    p2x.hidden = !url; p2x.classList.remove("on"); p2x.textContent = "×2";
+    fr.src = url ? withQuality(url, quality) : "about:blank";
+  }
+
+  // Резолв ссылки Kodik и запуск своего плеера (с авто-откатом на iframe)
+  async function loadEpisode(url){
+    if (!useOwn()){ toIframe(url); return; }
+    const at = location.hash;
+    ownMode = false; destroyHls(); clearTimeout(ctlTimer); curLinks = {};
+    try { vd.pause(); } catch(e){}
+    vd.hidden = true; fr.hidden = true; fr.src = "about:blank";
+    stageEl.dataset.mode = ""; pctl.hidden = true; pbig.hidden = true; tapx.hidden = true; p2x.hidden = true;
+    pmsg.textContent = "Готовим поток…"; pmsg.style.display = "grid";
+    try {
+      const d = await resolveStream(url);
+      if (location.hash !== at) return;
+      const links = d.qualities, keys = Object.keys(links);
+      if (!keys.length) throw new Error("нет доступных качеств");
+      const pick = keys.find(k => k === qkey(quality)) || keys.find(k => String(k) === String(d.default))
+        || keys.slice().sort((a, b) => parseInt(b) - parseInt(a))[0];
+      await openStream(links, pick, false);
+    } catch(e){
+      if (location.hash !== at) return;
+      toast("Свой плеер: " + ((e && e.message) || e));
+      toIframe(url);
+    }
+  }
+
   const watched = i => seenOf(db[v.key]).includes(i);
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0"); };
   function paintProg(){
     const el = $("#prog"); if (!el) return;
-    if (!dur || S.prog === false){ el.hidden = true; return; }
+    // в своём плеере шкала встроена в панель управления — внешняя не нужна
+    if (ownMode || !dur || S.prog === false){ el.hidden = true; return; }
     el.hidden = false;
     $("#ptime").textContent = fmt(curTime); $("#pdur").textContent = fmt(dur);
     $("#pfill").style.width = Math.min(100, (curTime / dur) * 100) + "%";
+  }
+  // Перемотка. Kodik-плеер понимает только команды вида
+  // {key:"kodik_player_api", value:{method:"seek", seconds:t}} — так же его
+  // перематывает и собственный интерфейс (см. app.serial.*.js).
+  // Полосу двигаем мгновенно, а пока сик применяется — не даём ей отпрыгнуть на
+  // старое время. Перед сиком ставим паузу, чтобы видео не «доигрывало» старые
+  // 1–2 секунды, и возобновляем воспроизведение, если оно шло.
+  let playing = true, seekAt = 0, seekResume = 0;
+  const sendApi = (method, extra) => { try { fr.contentWindow.postMessage({ key: "kodik_player_api", value: Object.assign({ method }, extra || {}) }, "*"); } catch(e){} };
+  function seekTo(t){
+    if (!curUrl) return;
+    t = Math.max(0, dur ? Math.min(dur, t) : t);
+    curTime = t; seekAt = Date.now(); paintProg();
+    if (ownMode){
+      // свой плеер: перемотка мгновенная
+      try { vd.currentTime = t; } catch(e){}
+      if (!vd.paused) vd.play().catch(() => {});
+      paintCtl();
+      return;
+    }
+    const was = playing;
+    if (was) sendApi("pause");
+    sendApi("seek", { seconds: t });
+    clearTimeout(seekResume);
+    if (was) seekResume = setTimeout(() => sendApi("play"), 450);
   }
   // Пропуск опенинга/эндинга: Anixart отдаёт метки сегментов к каждой серии
   function paintSkip(){
@@ -818,11 +1123,123 @@ async function release(key){
   }
   skip.onclick = () => {
     const t = +skip.dataset.seek || 0;
-    try { fr.contentWindow.postMessage({ key: "kodik_player_seek", value: t }, "*"); } catch(e){}
+    seekTo(t);
     const op = segments && segments.opening, en = segments && segments.ending;
     if (op && en && String(t) === String(op.end) && en.is_skippable !== false){ skip.dataset.seek = en.end; skip.textContent = en.title || "Пропустить эндинг"; }
     else skip.hidden = true;
   };
+
+  // перемотка по полосе прогресса: клик и перетаскивание
+  const track = $("#prog .track");
+  if (track){
+    const ratioAt = x => { const r = track.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / (r.width || 1))); };
+    let dragging = false;
+    track.addEventListener("pointerdown", e => {
+      if (!dur) return;
+      dragging = true; try { track.setPointerCapture(e.pointerId); } catch(_){}
+      curTime = ratioAt(e.clientX) * dur; paintProg();
+    });
+    track.addEventListener("pointermove", e => { if (dragging && dur){ curTime = ratioAt(e.clientX) * dur; paintProg(); } });
+    track.addEventListener("pointerup", e => { if (!dragging) return; dragging = false; if (dur) seekTo(ratioAt(e.clientX) * dur); });
+    track.addEventListener("pointercancel", () => { dragging = false; });
+  }
+
+  // Жесты по видео — только для своего плеера (в резерве управление у Kodik):
+  // короткий тап — пауза/продолжить, удержание — ускорение ×2, двойной тап — ±10с.
+  let holdTimer = 0, holding = false, lastTap = 0, tapTimer = 0, tapStartX = 0, ctlWasHidden = false;
+  const setRate = r => { try { vd.playbackRate = r; } catch(e){} };
+  const endHold = () => {
+    clearTimeout(holdTimer); holdTimer = 0;
+    if (!holding) return;
+    holding = false; setRate(+S.rate || 1); spd.hidden = true;
+  };
+  function dbl(sec){
+    const d = dur || vd.duration || 0;
+    const t = Math.max(0, Math.min(d || Infinity, (vd.currentTime || curTime || 0) + sec));
+    seekTo(t);
+    pdblEl.textContent = (sec < 0 ? "« " : "") + Math.abs(sec) + " с" + (sec > 0 ? " »" : "");
+    pdblEl.classList.add("on");
+    clearTimeout(pdblEl._t); pdblEl._t = setTimeout(() => pdblEl.classList.remove("on"), 600);
+  }
+  tapx.addEventListener("pointerdown", e => {
+    if (!ownMode || !curUrl) return;
+    ctlWasHidden = pctl.classList.contains("hide");
+    showCtl();
+    try { tapx.setPointerCapture(e.pointerId); } catch(_){}
+    tapStartX = e.clientX;
+    clearTimeout(holdTimer); holdTimer = 0;
+    holdTimer = setTimeout(() => { holding = true; setRate(2); spd.hidden = false; }, 260);
+  });
+  tapx.addEventListener("pointerup", e => {
+    if (!ownMode) return;
+    if (holding){ endHold(); return; }
+    clearTimeout(holdTimer); holdTimer = 0;
+    const now = Date.now();
+    if (now - lastTap < 280){
+      clearTimeout(tapTimer); lastTap = 0;
+      const left = (e.clientX || tapStartX) < tapx.getBoundingClientRect().width / 2;
+      dbl(left ? -10 : 10);
+      return;
+    }
+    // панель была скрыта — тап лишь показывает её, не ставя паузу
+    if (ctlWasHidden){ lastTap = 0; showCtl(); return; }
+    lastTap = now;
+    tapTimer = setTimeout(() => { togglePlay(); showCtl(); }, 240);
+  });
+  tapx.addEventListener("pointercancel", endHold);
+  tapx.addEventListener("contextmenu", e => e.preventDefault());
+
+  // ×2 для резервного плеера — отдельная кнопка, чтобы не перекрывать тапы Kodik
+  p2x.onclick = () => {
+    iframeRate = iframeRate === 2 ? 1 : 2;
+    sendApi("speed", { speed: iframeRate });
+    p2x.classList.toggle("on", iframeRate === 2);
+    p2x.title = iframeRate === 2 ? "Ускорение ×2 включено" : "Ускорение ×2";
+  };
+
+  // ---- управление своим плеером ----
+  function togglePlay(){ if (!ownMode) return; if (vd.paused) vd.play().catch(() => {}); else vd.pause(); }
+  $("#pPlay").onclick = togglePlay;
+  pbig.onclick = () => { pbig.hidden = true; vd.play().catch(() => {}); showCtl(); };
+  $("#pMute").onclick = () => { vd.muted = !vd.muted; paintCtl(); };
+  $("#pVol").oninput = e => { const x = +e.target.value; vd.volume = x; vd.muted = x === 0; paintCtl(); };
+  $("#pRate").onchange = e => { const r = +e.target.value; vd.playbackRate = r; S.rate = String(r); saveS(); };
+  $("#pPip").onclick = async () => {
+    try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (vd.requestPictureInPicture) await vd.requestPictureInPicture(); else toast("Картинка в картинке недоступна"); }
+    catch(e){ toast("Картинка в картинке недоступна"); }
+  };
+  $("#pFull").onclick = () => fullscreen(stageEl);
+  fsb.onclick = () => fullscreen(stageEl);
+
+  // шкала прогресса в панели (перемотка кликом и перетаскиванием)
+  const pSeek = $("#pSeek");
+  {
+    const ratioAt = x => { const r = pSeek.getBoundingClientRect(); return Math.max(0, Math.min(1, (x - r.left) / (r.width || 1))); };
+    let pDrag = false;
+    pSeek.addEventListener("pointerdown", e => {
+      if (!ownMode || !dur) return;
+      pDrag = true; try { pSeek.setPointerCapture(e.pointerId); } catch(_){}
+      curTime = ratioAt(e.clientX) * dur; if (vd) vd.currentTime = curTime; paintCtl();
+    });
+    pSeek.addEventListener("pointermove", e => { if (pDrag && dur){ curTime = ratioAt(e.clientX) * dur; paintCtl(); } });
+    pSeek.addEventListener("pointerup", e => { if (!pDrag) return; pDrag = false; if (dur) seekTo(ratioAt(e.clientX) * dur); });
+    pSeek.addEventListener("pointercancel", () => { pDrag = false; });
+  }
+
+  // события <video> своего плеера
+  vd.addEventListener("loadedmetadata", () => { dur = vd.duration || dur; paintCtl(); });
+  vd.addEventListener("timeupdate", () => {
+    if (!ownMode) return;
+    curTime = vd.currentTime; if (vd.duration) dur = vd.duration;
+    paintCtl();
+    if (Date.now() - lastRes > 5000){ lastRes = Date.now(); saveResume(); }
+  });
+  vd.addEventListener("play", () => { playing = true; paintCtl(); hideCtlSoon(); });
+  vd.addEventListener("pause", () => { playing = false; paintCtl(); showCtl(); saveResume(); });
+  vd.addEventListener("volumechange", paintCtl);
+  vd.addEventListener("ratechange", paintCtl);
+  vd.addEventListener("ended", () => { playing = false; paintCtl(); saveResume(); if (autoplayOn && idx < eps.length - 1) play(idx + 1); });
+  stageEl.addEventListener("pointermove", showCtl);
 
   function epName(i){ return "Серия " + (eps[i] ? eps[i].position : (i + 1)); }
 
@@ -885,6 +1302,7 @@ async function release(key){
     if (i < 0 || i >= eps.length) return;
     idx = i;
     pmsg.textContent = "Загрузка серии…"; pmsg.style.display = "grid"; skip.hidden = true;
+    tapx.hidden = true; spd.hidden = true; holding = false; clearTimeout(holdTimer); holdTimer = 0;
     let ep = null;
     try { ep = (await anix.target(id, srcs[si].id, eps[i].position)).episode; } catch(e){}
     if (location.hash !== here) return;
@@ -900,9 +1318,9 @@ async function release(key){
     }
     segments = ep.segments || null;
     curUrl = cleanPlayerUrl(ep.url); curTime = 0; dur = 0; paintProg();
-    fr.src = withQuality(curUrl, quality);
     updOpen();
-    pmsg.style.display = "none";
+    await loadEpisode(curUrl);
+    if (location.hash !== here) return;
     const d = db[v.key] || {};
     const seen = [...new Set([...seenOf(d), i])];
     saveItem(v, {ep: i, pos: eps[i].position, q: quality, seen, maxEp: Math.max(...seen)});
@@ -939,19 +1357,43 @@ async function release(key){
     if (location.hash !== here) return;
     if (eps.length) play(0); else { eplab.textContent = "Нет серий"; pmsg.textContent = "Для этого источника нет доступных серий."; pmsg.style.display = "grid"; }
   };
-  qs.onchange = e => { quality = e.target.value; saveItem(v, {q: quality}); if (curUrl && pmsg.style.display === "none") fr.src = withQuality(curUrl, quality); };
+  qs.onchange = e => {
+    quality = e.target.value; saveItem(v, {q: quality});
+    // свой плеер: если качество уже разрешено — переключаем без повторного резолва
+    if (ownMode && curLinks[qkey(quality)]){ openStream(curLinks, qkey(quality), true).catch(e => { toast("Свой плеер: " + ((e && e.message) || e)); toIframe(curUrl); }); return; }
+    if (curUrl && pmsg.style.display === "none"){
+      if (useOwn()) loadEpisode(curUrl);
+      else fr.src = withQuality(curUrl, quality);
+    }
+  };
   $("#openlink").onclick = () => { if (curUrl) window.open(curUrl, "_blank", "noopener"); };
-  $("#retryBtn").onclick = () => { if (!curUrl) return; pmsg.style.display = "none"; fr.src = withQuality(curUrl, quality) + (curUrl.includes("?") ? "&" : "?") + "r=" + Date.now(); };
+  $("#retryBtn").onclick = () => {
+    if (!curUrl) return;
+    if (useOwn()) loadEpisode(curUrl);
+    else { pmsg.style.display = "none"; fr.src = withQuality(curUrl, quality) + (curUrl.includes("?") ? "&" : "?") + "r=" + Date.now(); }
+  };
 
   const onMsg = e => {
     if (!/kodik/i.test(e.origin || "")) return;
     const d = e.data, k = typeof d === "string" ? d : (d && (d.key || d.type));
     if (k === "kodik_player_video_ended"){ if (autoplayOn && idx < eps.length - 1) play(idx + 1); }
     else if (k === "kodik_player_duration_update"){ dur = +(d && (d.value ?? d.duration)) || 0; paintProg(); }
-    else if (k === "kodik_player_time_update"){ curTime = +(d && (d.value ?? d.time)) || 0; paintProg(); }
+    else if (k === "kodik_player_play" || k === "kodik_player_video_started"){ playing = true; if (iframeRate === 2) sendApi("speed", { speed: 2 }); }
+    else if (k === "kodik_player_pause"){ playing = false; }
+    else if (k === "kodik_player_seek"){ const v = +(d && d.value); seekAt = 0; if (Number.isFinite(v)) curTime = v; paintProg(); }
+    else if (k === "kodik_player_time_update"){
+      const t = +(d && (d.value ?? d.time)) || 0;
+      // пока перемотка применяется, полоса не должна отпрыгивать на старое время
+      if (seekAt && Date.now() - seekAt < 2500 && Math.abs(t - curTime) > 4) return;
+      seekAt = 0; curTime = t; paintProg();
+    }
   };
   window.addEventListener("message", onMsg);
-  cleanup = () => window.removeEventListener("message", onMsg);
+  cleanup = () => {
+    window.removeEventListener("message", onMsg);
+    saveResume(); clearTimeout(ctlTimer); clearTimeout(holdTimer); clearTimeout(tapTimer);
+    destroyHls();
+  };
 
   saveItem(v, {genres: v.genres});
   paintStatus(); sync(); updOpen();
@@ -1066,7 +1508,7 @@ const optv = k => S[k] || OPTS.find(o => o[1] === k)[2][0][0];
 const SECT = {
   look: ["Внешний вид", "🎨", "#a86fe0", "Тема, цвет, стиль и масштаб", ["Тема", "Плотность", "Neubrutalism", "Стеклянный вид", "Цвет", "Режим ПК", "Масштаб интерфейса", "Углы", "Анимации", "Новогоднее оформление", "Снегопад"]],
   cards: ["Карточки и списки", "🗂", "#3b8def", "Вид, колонки и что показывать", ["Списки релизов", "Колонки в сетке", "Вкладка по умолчанию", "Постеры", "Описания в карточках", "Мои оценки", "Полоска прогресса", "Скрывать просмотренные", "Кнопка «Случайное»"]],
-  play: ["Воспроизведение", "▶", "#2fb877", "Качество, озвучка и автоплей", ["Качество", "Озвучка", "Автоплей серий", "Прогресс-бар", "Сезоны и похожее", "Не гасить экран"]],
+  play: ["Воспроизведение", "▶", "#2fb877", "Свой плеер, качество, озвучка и автоплей", ["Свой плеер", "Посредник", "Скорость", "Качество", "Озвучка", "Автоплей серий", "Прогресс-бар", "Сезоны и похожее", "Не гасить экран"]],
   app: ["Приложение", "⚙", "#e89a1e", "Запуск, навигация и уведомления", ["Стартовая страница", "Плашка «Продолжить»", "Кнопка «Наверх»", "Горячие клавиши", "Всплывающие сообщения", "Проверка новых серий"]],
   data: ["Профиль и данные", "💾", "#e5647a", "Имя, копия, импорт и приватность", ["Имя", "Аватар", "Или значок", "История просмотра", "Резервная копия давно", "Данные", "Импорт списков"]]
 };
@@ -1149,7 +1591,11 @@ function settingsAll(){
     ${row("Цвет", `<div class="chips" data-seg="accent">${sw.map(c => `<button class="sw${S.accent === c ? " on" : ""}" data-v="${c}" aria-label="Цвет" style="background:${c || "linear-gradient(135deg,#e5484d,#ff8f8f)"}"></button>`).join("")}</div>`)}</div>
   <div class="panel">${row("Качество", seg("q", QUAL.map(q => [q, q]), S.q))}
     ${row("Озвучка", seg("voice", VOICES, S.voice))}
-    ${row("Автоплей серий", seg("autoplay", [["1", "Вкл"], ["0", "Выкл"]], S.autoplay === false ? "0" : "1"))}</div>
+    ${row("Автоплей серий", seg("autoplay", [["1", "Вкл"], ["0", "Выкл"]], S.autoplay === false ? "0" : "1"))}
+    ${row("Свой плеер", seg("own", [["1", "Вкл"], ["0", "Выкл"]], S.own === false ? "0" : "1"))}
+    ${row("Свой посредник", `<input class="inp" id="proxyInp" style="min-width:230px" placeholder="не задан — публичные прокси" value="${esc(S.proxy || "")}" aria-label="Адрес CORS-посредника">`)}
+    <p class="dim" style="margin:6px 0 0">Свой плеер работает и без настройки — через публичные CORS-прокси. Адрес своего посредника (Cloudflare Worker, см. worker/ в репозитории) сделает резолв надёжнее.</p>
+    ${row("Скорость", seg("rate", [["0.75", "0.75×"], ["1", "1×"], ["1.25", "1.25×"], ["1.5", "1.5×"], ["2", "2×"]], S.rate || "1"))}</div>
   <div class="panel">${row("Прогресс-бар", seg("prog", [["1", "Вкл"], ["0", "Выкл"]], S.prog === false ? "0" : "1"))}
     ${row("Сезоны и похожее", seg("related", [["1", "Вкл"], ["0", "Выкл"]], S.related === false ? "0" : "1"))}
     ${row("Кнопка «Случайное»", seg("rnd", [["1", "Вкл"], ["0", "Выкл"]], S.rnd === false ? "0" : "1"))}
@@ -1173,6 +1619,11 @@ function settingsAll(){
   <input type="file" id="avfile" accept="image/*" hidden>
   <p class="dim">${esc(APP_NAME)}: данные берутся из внешнего сервиса. Списки и настройки хранятся только в этом браузере.</p>`;
   $("#nm2").oninput = e => { S.name = e.target.value.trim() || "Аниме-фан"; saveS(); };
+  const pinp = $("#proxyInp");
+  if (pinp) pinp.onchange = e => {
+    S.proxy = e.target.value.trim().replace(/\/+$/, ""); saveS();
+    toast(S.proxy ? "Адрес посредника сохранён" : "Публичные прокси — по умолчанию");
+  };
   app.onclick = e => {
     const b = e.target.closest("[data-v]"), g = b && b.closest("[data-seg]"); if (!g) return;
     const n = g.dataset.seg, v = b.dataset.v;
@@ -1182,7 +1633,7 @@ function settingsAll(){
     else if (n === "brut") { S.brut = v; brutApply(); }
     else if (n === "pc") { S.pc = v; pcApply(); }
     else if (n === "voice") S.voice = v;
-    else if (n === "autoplay" || n === "prog" || n === "related" || n === "rnd" || n === "hideSeen" || n === "glass" || n === "newyear") { S[n] = v === "1"; if (n === "newyear") nyApply(); if (n === "glass") setGlass(S.glass); }
+    else if (n === "autoplay" || n === "prog" || n === "related" || n === "rnd" || n === "hideSeen" || n === "glass" || n === "newyear" || n === "own") { S[n] = v === "1"; if (n === "newyear") nyApply(); if (n === "glass") setGlass(S.glass); }
     else { S[n] = v; if (n === "avatar") S.avatarImg = ""; }
     saveS(); settings();
   };
@@ -1445,6 +1896,7 @@ function bar(show){
   const d = Object.values(db).filter(x => x.status === "watching" && x.ep != null).sort((a, b) => b.ts - a.ts)[0], e = $("#cont");
   e.hidden = !show || barOff || !d; if (e.hidden) return;
   e.innerHTML = `<i style="background-image:url('${esc(d.posterUrl)}')"></i><div>Продолжить просмотр<b>${esc(d.title)}</b>Серия ${d.ep + 1}</div><a href="#/release/${esc(d.key)}" aria-label="Смотреть">▶</a><button aria-label="Скрыть">✕</button>`;
+  e.onclick = ev => { if (ev.target.closest("button")) return; location.hash = "#/release/" + d.key; };
   e.querySelector("button").onclick = () => { barOff = true; e.hidden = true; };
 }
 
