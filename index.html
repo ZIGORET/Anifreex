@@ -464,7 +464,11 @@ let tt;
 function toast(t){ if (S.toasts === "0") return; const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); }
 
 // ---------------------------------- настройки -----------------------------
-const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:"", rate:"1", ...(store.get("hk:set") || {})};
+// Посредник по умолчанию — вшит в код, чтобы свой плеер работал «из коробки».
+// Поле в настройках можно очистить: тогда пойдёт публичная цепочка прокси, а при
+// её неудаче — авто-откат на резервный плеер.
+const DEFAULT_PROXY = "https://anifreex.igorkorobko88.workers.dev";
+const S = {name:"Аниме-фан", avatar:"🦊", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:DEFAULT_PROXY, rate:"1", ...(store.get("hk:set") || {})};
 const saveS = () => store.set("hk:set", S);
 const avatarHTML = cls => `<div class="${cls}">${S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : esc(S.avatar)}</div>`;
 const THEMES = ["dark", "light", "amoled"];
@@ -1594,7 +1598,7 @@ function settingsAll(){
     ${row("Автоплей серий", seg("autoplay", [["1", "Вкл"], ["0", "Выкл"]], S.autoplay === false ? "0" : "1"))}
     ${row("Свой плеер", seg("own", [["1", "Вкл"], ["0", "Выкл"]], S.own === false ? "0" : "1"))}
     ${row("Свой посредник", `<input class="inp" id="proxyInp" style="min-width:230px" placeholder="не задан — публичные прокси" value="${esc(S.proxy || "")}" aria-label="Адрес CORS-посредника">`)}
-    <p class="dim" style="margin:6px 0 0">Свой плеер работает и без настройки — через публичные CORS-прокси. Адрес своего посредника (Cloudflare Worker, см. worker/ в репозитории) сделает резолв надёжнее.</p>
+    <p class="dim" style="margin:6px 0 0">По умолчанию уже вшит встроенный посредник — менять ничего не нужно. Свой адрес (Cloudflare Worker, см. worker/ в репозитории) полезен, если встроенный заблокирован. Очисти поле — включится публичная цепочка прокси с авто-откатом на резервный плеер.</p>
     ${row("Скорость", seg("rate", [["0.75", "0.75×"], ["1", "1×"], ["1.25", "1.25×"], ["1.5", "1.5×"], ["2", "2×"]], S.rate || "1"))}</div>
   <div class="panel">${row("Прогресс-бар", seg("prog", [["1", "Вкл"], ["0", "Выкл"]], S.prog === false ? "0" : "1"))}
     ${row("Сезоны и похожее", seg("related", [["1", "Вкл"], ["0", "Выкл"]], S.related === false ? "0" : "1"))}
