@@ -1275,6 +1275,16 @@ function settingsAll(){
   function parseImport(text){
     text = String(text || "").replace(/^\uFEFF/, "").trim();
     if (!text) return {error: "Файл пустой."};
+    // Текстовый документ: «1 / "Название" / Не добавлено в избранное / Просмотрено»
+    const txt = text.split(/\r?\n/).map(l => l.trim().match(/^\d+\s*\/\s*"(.+?)"(?=\s*\/|\s*$)(.*)$/)).filter(Boolean);
+    if (txt.length){
+      const items = txt.map(m => {
+        const f = m[2].split(" / ").map(x => x.replace(/^\s*\/\s*/, "").trim()).filter(Boolean);
+        const raw = f.find(x => statusOf(x)) || "";
+        return {title: m[1].trim(), status: statusOf(raw), raw, fav: f.some(x => /избранн/i.test(x) && favOf(x)), ep: null};
+      });
+      return {items, info: "Текстовый документ: " + summary(items)};
+    }
     if (/^[\[{]/.test(text)){
       let items = null;
       try { items = jsonItems(JSON.parse(text)); } catch(e){ items = null; }
