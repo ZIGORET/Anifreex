@@ -499,6 +499,7 @@ const ICONS = {
   list: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   catalog: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4.5v4.5h4.5"/><path d="M12 7.5V12l3.2 2"/>',
   // действия
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
@@ -899,29 +900,41 @@ async function catalog(){
 }
 
 // ---------------------------------- поиск ---------------------------------
+let srchT = 0, srchSeq = 0;
 async function search(q = ""){
-  let hist = store.get("hk:hist") || [];
-  app.innerHTML = `<form id="sf" class="sf"><input id="q" type="search" placeholder="Название аниме…" value="${esc(q)}" aria-label="Поиск"><button class="btn pri">Найти</button></form><div id="res"></div>`;
-  $("#sf").onsubmit = e => { e.preventDefault(); const v = $("#q").value.trim(); if (v) location.hash = "#/search/" + encodeURIComponent(v); };
-  const res = $("#res");
-  if (!q){
-    $("#q").focus();
+  const here = location.hash;
+  app.innerHTML = `<form id="sf" class="sf"><input id="q" type="search" placeholder="Название аниме…" value="${esc(q)}" aria-label="Поиск" autocomplete="off" enterkeyhint="search"></form><div id="res"></div>`;
+  const inp = $("#q"), res = $("#res");
+  // недавние запросы
+  const showHist = () => {
+    const hist = store.get("hk:hist") || [];
     res.innerHTML = hist.length
       ? `<h2>Недавние запросы <button class="btn" id="hc">Очистить</button></h2><div class="chips">${hist.map(h => `<span class="chip"><a href="#/search/${encodeURIComponent(h)}">${esc(h)}</a><button class="hx" data-h="${esc(h)}" aria-label="Удалить запрос">${svg("close", 14)}</button></span>`).join("")}</div>`
-      : '<div class="msg">Введите название аниме, например «Магическая битва».</div>';
-    if (hist.length) $("#hc").onclick = () => { store.set("hk:hist", []); search(); };
-    res.querySelectorAll(".hx").forEach(b => b.onclick = () => { store.set("hk:hist", (store.get("hk:hist") || []).filter(x => x !== b.dataset.h)); search(); });
-    return;
-  }
-  hist = [q, ...hist.filter(h => h !== q)].slice(0, 8); store.set("hk:hist", hist);
-  const here = location.hash;
-  res.innerHTML = '<div class="grid">' + skCards(8) + '</div>';
-  try {
-    const data = await anix.search(0, {query: q, searchBy: 0});
-    if (location.hash !== here) return;
-    const gs = dedupe((data.content || []).map(relVM));
-    res.innerHTML = gs.length ? grid(gs) : '<div class="msg">Ничего не найдено. Попробуйте другое название.</div>';
-  } catch(e){ res.innerHTML = `<div class="msg">Ошибка: ${esc(e.message)}</div>`; }
+      : '<div class="msg">Начните печатать название аниме, например «Магическая битва».</div>';
+    if (hist.length) $("#hc").onclick = () => { store.set("hk:hist", []); showHist(); };
+    res.querySelectorAll(".hx").forEach(b => b.onclick = () => { store.set("hk:hist", (store.get("hk:hist") || []).filter(x => x !== b.dataset.h)); showHist(); });
+  };
+  const commit = v => { const hist = store.get("hk:hist") || []; store.set("hk:hist", [v, ...hist.filter(h => h !== v)].slice(0, 8)); };
+  // живой поиск: запрос уходит по мере ввода, устаревшие ответы отбрасываются
+  const run = async v => {
+    const my = ++srchSeq;
+    res.innerHTML = '<div class="grid">' + skCards(8) + '</div>';
+    try {
+      const data = await anix.search(0, {query: v, searchBy: 0});
+      if (my !== srchSeq || location.hash !== here) return;
+      const gs = dedupe((data.content || []).map(relVM));
+      res.innerHTML = gs.length ? grid(gs) : '<div class="msg">Ничего не найдено. Попробуйте другое название.</div>';
+    } catch(e){ if (my !== srchSeq) return; res.innerHTML = `<div class="msg">Ошибка: ${esc(e.message)}</div>`; }
+  };
+  inp.oninput = () => {
+    const v = inp.value.trim();
+    clearTimeout(srchT);
+    if (!v){ srchSeq++; showHist(); return; }
+    srchT = setTimeout(() => run(v), 280);
+  };
+  $("#sf").onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; clearTimeout(srchT); commit(v); run(v); };
+  inp.focus();
+  if (q){ commit(q); run(q); } else showHist();
 }
 
 // ---------------------------------- релиз / плеер -------------------------
@@ -1635,6 +1648,45 @@ function mylist(tab = "all"){
   }
 }
 
+// ---------------------------------- просмотренные -------------------------
+// Всё, что пользователь отметил как просмотренное, и подбор похожего по тайтлам,
+// где отмечено не меньше 10 серий.
+async function seenList(){
+  const here = location.hash;
+  const all = Object.values(db), log = store.get("hk:log") || [];
+  const lastTs = k => { const e = log.find(x => x.k === k); return e ? e.ts : 0; };
+  const watched = all.filter(d => d && d.title && seenOf(d).length > 0)
+    .sort((a, b) => Math.max(lastTs(b.key), b.ts || 0) - Math.max(lastTs(a.key), a.ts || 0));
+  const totalEps = watched.reduce((n, d) => n + seenOf(d).length, 0);
+  app.innerHTML = `<h2 style="margin-top:0">${svg("history", 20)} Просмотрено</h2>
+    <div class="tools"><span>${watched.length} тайтлов · ${totalEps} серий</span></div>`
+    + (watched.length ? gridRecs(watched) : '<div class="msg">Вы пока ничего не смотрели. Отмечайте серии на странице тайтла — они появятся здесь.</div>')
+    + `<div id="recs"></div>`;
+  const rec = $("#recs");
+  const seeds = watched.filter(d => seenOf(d).length >= 10 && d.anixId).slice(0, 8);
+  if (!seeds.length){
+    rec.innerHTML = `<h2>${svg("sparkles", 20)} Вам может понравиться</h2><div class="msg">Отметьте 10 серий в тайтле — и мы подберём похожее.</div>`;
+    return;
+  }
+  rec.innerHTML = `<h2>${svg("sparkles", 20)} Вам может понравиться</h2><div class="grid">${skCards(6)}</div>`;
+  try {
+    const rs = await Promise.all(seeds.map(d => anix.release(d.anixId).catch(() => null)));
+    if (location.hash !== here) return;
+    const have = new Set(all.map(d => d.key));
+    const raw = [];
+    rs.forEach(r => { const rel = r && (r.release || r); if (!rel) return;
+      raw.push(...(rel.recommended_releases || []), ...(rel.related_releases || [])); });
+    const items = dedupe(raw.map(relVM)).filter(x => !have.has(x.key))
+      .sort((a, b) => (+b.rating || 0) - (+a.rating || 0));
+    const pick = sample(items.slice(0, 60), 18);
+    if (location.hash !== here) return;
+    rec.innerHTML = `<h2>${svg("sparkles", 20)} Вам может понравиться</h2>`
+      + (pick.length ? grid(pick) : '<div class="msg">Пока не удалось подобрать похожее. Загляните позже.</div>');
+  } catch(e){
+    if (location.hash === here) rec.innerHTML = `<h2>${svg("sparkles", 20)} Вам может понравиться</h2><div class="msg">Не удалось загрузить рекомендации.</div>`;
+  }
+}
+
 // ---------------------------------- профиль -------------------------------
 let ptab = "stat";
 const PCOL = {watching:"#6fae73", planned:"#a86fae", completed:"#6975ad", postponed:"#dd9f3b", dropped:"#c44f4f"};
@@ -2084,7 +2136,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")){
 
 // ---------------------------------- навигация -----------------------------
 const navA = ([k, h, n]) => `<a href="${h}" data-n="${k}" aria-label="${n}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg><span>${n}</span></a>`;
-$("#bnav").innerHTML = `<div class="pill">${[["home", "#/", "Главная"], ["catalog", "#/catalog", "Каталог"], ["list", "#/list", "Списки"]].map(navA).join("")}</div>` + navA(["search", "#/search", "Поиск"]);
+$("#bnav").innerHTML = `<div class="pill">${[["home", "#/", "Главная"], ["catalog", "#/catalog", "Каталог"], ["list", "#/list", "Списки"], ["seen", "#/seen", "Смотрел"]].map(navA).join("")}</div>` + navA(["search", "#/search", "Поиск"]);
 document.querySelectorAll("[data-ic]").forEach(el => el.innerHTML = svg(el.dataset.ic, 20));
 
 let barOff = false;
@@ -2102,8 +2154,8 @@ function route(){
   cleanup(); cleanup = () => {};
   app.onclick = null; app.onchange = null;
   const h = location.hash || "#/";
-  const rm = h.match(/^#\/release\/(.+)$/), sm = h.match(/^#\/search(?:\/(.*))?$/), lm = h.match(/^#\/list\/?(\w*)$/), cm = h.startsWith("#/catalog");
-  const page = rm ? "" : sm ? "search" : lm ? "list" : h === "#/profile" ? "profile" : h === "#/settings" ? "settings" : cm ? "catalog" : "home";
+  const rm = h.match(/^#\/release\/(.+)$/), sm = h.match(/^#\/search(?:\/(.*))?$/), lm = h.match(/^#\/list\/?(\w*)$/), cm = h.startsWith("#/catalog"), hm = h.startsWith("#/seen");
+  const page = rm ? "" : sm ? "search" : lm ? "list" : h === "#/profile" ? "profile" : h === "#/settings" ? "settings" : cm ? "catalog" : hm ? "seen" : "home";
   document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.n === page));
   document.title = APP_NAME + " — аниме онлайн";
   document.documentElement.classList.toggle("pg-settings", page === "settings");
@@ -2114,6 +2166,7 @@ function route(){
   else if (lm) mylist(lm[1] || S.deftab || "all");
   else if (page === "profile") profile();
   else if (page === "settings") settings();
+  else if (page === "seen") seenList();
   else home();
   $("#ava").innerHTML = S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : svg(avName(S.avatar));
   bar(page === "home" || page === "list");
