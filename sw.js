@@ -1,5 +1,5 @@
 /* anifreex — service worker: офлайн-оболочка приложения */
-const CACHE = "anifreex-v41";
+const CACHE = "anifreex-v42";
 const IMG = "anifreex-img-v1", IMG_MAX = 200;
 const ASSETS = ["./", "./index.html", "./style.css", "./storage.js", "./api.js", "./player.js", "./ui.js", "./settings.js", "./app.js", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];

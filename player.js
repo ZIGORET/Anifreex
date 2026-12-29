@@ -77,6 +77,7 @@ async function release(key){
     <div class="statbar">
       <button class="chip glass" id="stbtn">+ В список</button>
       <button class="chip glass" id="favbtn" style="--c:#e5484d">${svg("heart", 16)}<span id="fbtxt">В избранное</span></button>
+      <button class="chip glass" id="sharebtn">${svg("share", 16)}<span>Поделиться</span></button>
     </div>
     <div class="stmenu" id="stmenu" hidden></div>
     <div class="mine"><select id="myr" class="inp" aria-label="Моя оценка"><option value="">Моя оценка</option>${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}">${n} из 10</option>`).join("")}</select><input id="mynote" class="inp" maxlength="200" placeholder="Заметка для себя" aria-label="Заметка"></div>
@@ -543,6 +544,12 @@ async function release(key){
     sm.hidden = true; paintStatus();
   };
   fb.onclick = () => { const d = db[v.key] || {}; saveItem(v, {fav: !d.fav}); toast(d.fav ? "Убрано из избранного" : "Добавлено в избранное"); paintStatus(); };
+  $("#sharebtn").onclick = () => {
+    const url = location.href;
+    if (navigator.share){ navigator.share({ title: v.title, text: v.title + " — " + APP_NAME, url }).catch(() => {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast("Ссылка скопирована")).catch(() => window.prompt("Скопируйте ссылку:", url));
+    else window.prompt("Скопируйте ссылку:", url);
+  };
 
   function sync(){
     eplab.textContent = eps.length ? epName(idx) : "Нет серий";
