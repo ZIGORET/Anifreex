@@ -101,7 +101,7 @@ const SECT = {
   cards: ["Карточки и списки", "layers", "#3b8def", "Вид, колонки и что показывать", ["Списки релизов", "Колонки в сетке", "Вкладка по умолчанию", "Постеры", "Описания в карточках", "Мои оценки", "Полоска прогресса", "Скрывать просмотренные", "Кнопка «Случайное»"]],
   play: ["Воспроизведение", "play-fill", "#2fb877", "Свой плеер, качество, озвучка и автоплей", ["Свой плеер", "Посредник", "Скорость", "Качество", "Озвучка", "Автоплей серий", "Прогресс-бар", "Сезоны и похожее", "Не гасить экран"]],
   app: ["Приложение", "settings", "#e89a1e", "Запуск, навигация и уведомления", ["Стартовая страница", "Плашка «Продолжить»", "Кнопка «Наверх»", "Горячие клавиши", "Всплывающие сообщения", "Проверка новых серий"]],
-  data: ["Профиль и данные", "database", "#e5647a", "Имя, копия, импорт и приватность", ["Имя", "Аватар", "Или значок", "История просмотра", "Резервная копия давно", "Данные", "Импорт списков"]]
+  data: ["Профиль и данные", "database", "#e5647a", "Имя, копия, импорт и приватность", ["Имя", "Аватар", "Или значок", "История просмотра", "Резервная копия давно", "Данные", "Импорт списков", "Синхронизация"]]
 };
 let sset = "", wl = null;
 function uiApply(){
@@ -211,6 +211,7 @@ function settingsAll(){
       <div class="dim" id="anxst"></div>
     </div>
   </div>
+  <div class="panel">${row("Синхронизация", (typeof syncBoxInner === "function" ? `<div id="syncbox" style="width:100%">${syncBoxInner()}</div>` : ""), true)}</div>
   <div class="panel">${row("Приложение", `<span class="dim" id="pwast">Проверка…</span> <button class="btn pri" id="pwains" hidden>Установить</button>`)}</div>
   <input type="file" id="file" accept="application/json" hidden>
   <input type="file" id="avfile" accept="image/*" hidden>
@@ -460,5 +461,6 @@ function settingsAll(){
   $("#anxf").onchange = async e => { const f = e.target.files[0]; if (!f) return; const text = await readText(f); $("#anxtx").value = text; preview(f.name, text); };
   $("#anxtx").oninput = e => { if (e.target.value.trim()) preview("", e.target.value); };
   $("#anxgo").onclick = () => anxImport($("#anxtx").value);
+  if (typeof syncUI === "function") syncUI();
   pwaUI();
 }
