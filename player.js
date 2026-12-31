@@ -55,25 +55,35 @@ async function release(key){
         <button id="pFull" aria-label="Полный экран">${svg("expand", 20)}</button>
       </div>
       <div class="tapx" id="tapx" hidden></div>
+      <div class="psw" id="psw" hidden></div>
+      <button class="nextpeek" id="nextpeek" hidden><span>Следующая серия</span>${svg("chevron-right", 18)}</button>
+      <div class="perr" id="perr" hidden><span id="perrmsg"></span><button class="btn pri" id="perrbtn">${svg("refresh", 18)} Повторить</button></div>
       <div class="pmsg" id="pmsg">Выберите озвучку и серию</div>
       <div class="spd" id="spd" hidden>${svg("ffw", 15, 2)} 2×</div>
       <button class="btn pri" id="skip" hidden></button>
+      <button class="btn" id="skipf" hidden>Пропустить филлер</button>
       <button class="p2x" id="p2x" hidden aria-label="Ускорение ×2">×2</button>
     </div>
     <div class="pbar glass">
-      <button class="nb" id="prev" aria-label="Предыдущая серия" title="Предыдущая серия">${svg("chevron-left", 24)}</button>
-      <button class="epick" id="epick" aria-label="Выбрать серию"><span id="eplab">…</span><i>${svg("chevron-down", 18)}</i></button>
-      <button class="nb" id="next" aria-label="Следующая серия" title="Следующая серия">${svg("chevron-right", 24)}</button>
-      <select id="ts" aria-label="Озвучка"></select>
-      <select id="ss" aria-label="Плеер"></select>
-      <select id="qs" aria-label="Качество"></select>
-      <button class="nb" id="fsBtn" aria-label="Полный экран" title="Полный экран">${svg("expand", 22)}</button>
-      <button class="nb" id="openlink" aria-label="Открыть в новой вкладке" title="Открыть источник в новой вкладке">${svg("external", 22)}</button>
-      <button class="nb" id="retryBtn" aria-label="Повторить" title="Повторить">${svg("refresh", 22)}</button>
+      <div class="prow">
+        <button class="nb" id="prev" aria-label="Предыдущая серия" title="Предыдущая серия">${svg("chevron-left", 24)}</button>
+        <button class="epick" id="epick" aria-label="Выбрать серию"><span id="eplab">…</span><i>${svg("chevron-down", 18)}</i></button>
+        <button class="nb" id="next" aria-label="Следующая серия" title="Следующая серия">${svg("chevron-right", 24)}</button>
+      </div>
+      <div class="prow">
+        <select id="ts" aria-label="Озвучка"></select>
+        <select id="ss" aria-label="Плеер"></select>
+        <select id="qs" aria-label="Качество"></select>
+        <button class="nb" id="pmore" aria-label="Ещё" title="Ещё">⋯</button>
+      </div>
+      <div class="pmenu" id="pmenu" hidden>
+        <button class="nb" id="fsBtn">${svg("expand", 20)}<span>Во весь экран</span></button>
+        <button class="nb" id="openlink">${svg("external", 20)}<span>Открыть снаружи</span></button>
+        <button class="nb" id="retryBtn">${svg("refresh", 20)}<span>Перезагрузить плеер</span></button>
+      </div>
     </div>
     <div class="prog" id="prog" hidden><span id="ptime">0:00</span><div class="track"><i id="pfill" style="width:0%"></i></div><b id="pdur">—</b></div>
     <div class="epanel glass" id="epanel" hidden></div>
-    <button class="nextcard glass" id="nextcard" hidden><span class="ico">${svg("play-fill", 18)}</span><div><small>Следующая серия</small><b id="nextlab"></b></div></button>
     <div class="statbar">
       <button class="chip glass" id="stbtn">+ В список</button>
       <button class="chip glass" id="favbtn" style="--c:#e5484d">${svg("heart", 16)}<span id="fbtxt">В избранное</span></button>
@@ -85,15 +95,16 @@ async function release(key){
     <div class="info">${posterImg(v.posterUrl, "info-pi")}<div><h1>${esc(v.title)}</h1>
       <div class="dim">${esc(v.titleOrig)}</div>
       <div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-      <p>${esc(v.desc)}</p>
       <p class="dim">Озвучек: ${trs.length}${v.studio ? " · Студия: " + esc(v.studio) : ""}${v.country ? " · " + esc(v.country) : ""}</p></div></div>
+    ${v.desc ? `<div class="descr" id="descr"><p id="descrTxt">${esc(v.desc)}</p><button class="btn" id="dmore" hidden>Ещё</button></div>` : ""}
     <div id="rel"></div></div>`;
 
-  const fr = $("#fr"), pmsg = $("#pmsg"), ts = $("#ts"), ss = $("#ss"), qs = $("#qs"), skip = $("#skip");
-  const epanel = $("#epanel"), epick = $("#epick"), eplab = $("#eplab"), nextcard = $("#nextcard"), nextlab = $("#nextlab");
+  const fr = $("#fr"), pmsg = $("#pmsg"), ts = $("#ts"), ss = $("#ss"), qs = $("#qs"), skip = $("#skip"), skipf = $("#skipf");
+  const epanel = $("#epanel"), epick = $("#epick"), eplab = $("#eplab");
   const sb = $("#stbtn"), fb = $("#favbtn"), sm = $("#stmenu");
   const tapx = $("#tapx"), spd = $("#spd"), fsb = $("#fsBtn");
   const vd = $("#vd"), pctl = $("#pctl"), pdblEl = $("#pdbl"), pbig = $("#pbig"), stageEl = $(".stage"), p2x = $("#p2x");
+  const psw = $("#psw"), nextpeek = $("#nextpeek"), perr = $("#perr"), perrmsg = $("#perrmsg"), perrbtn = $("#perrbtn");
   qs.innerHTML = QUAL.map(q => `<option${q === quality ? " selected" : ""}>${q}</option>`).join("");
   ts.innerHTML = trs.length ? trs.map((t, i) => `<option value="${i}">${esc(t.name || ("Озвучка " + (i + 1)))}</option>`).join("") : '<option>Нет озвучек</option>';
   ts.value = String(ti);
@@ -113,6 +124,10 @@ async function release(key){
   let lastRes = 0;         // когда последний раз сохраняли позицию просмотра
   let ctlTimer = 0;        // таймер автоскрытия панели управления
   let iframeRate = 1;      // скорость резервного (Kodik) плеера: 1 или 2
+  let bright = 1;          // яркость «своего» плеера (жест слева)
+  let pendingResume = 0;   // позиция для возврата в резервном (iframe) плеере
+  let autoLock = 0;        // защита от двойного автоперехода к следующей серии
+  let pre = null;          // предзагрузка следующей серии: {i, url, links, pick}
   const proxyURL = () => String(S.proxy || "").trim().replace(/\/+$/, "");
   const useOwn = () => S.own !== false;   // свой плеер включён по умолчанию
   const qkey = q => String(q || "").replace(/p$/i, "");   // "720p" -> "720"
@@ -205,14 +220,34 @@ async function release(key){
   }
   function destroyHls(){ if (hls){ try { hls.destroy(); } catch(e){} hls = null; } }
 
-  // позиция просмотра (в секундах) — «продолжить с места»
+  // позиция просмотра — «продолжить с места». Храним время, длительность и
+  // метку изменения: {t, d, ts}. Длительность нужна, чтобы понимать, что серия
+  // почти досмотрена (>95%) и её надо начать с начала. Старый формат (просто
+  // число секунд) читается как {t, d:0, ts:0} и постепенно перезаписывается.
   const resKey = () => { const p = eps[idx] && eps[idx].position; return p == null ? null : v.key + "|" + p; };
-  function resumeSeek(){ const k = resKey(); if (!k) return 0; const all = store.get("hk:res") || {}; return +(all[k] || 0); }
-  function saveResume(){
-    if (!ownMode || !vd.currentTime) return;
+  function resumeEntry(k){
+    const all = store.get("hk:res") || {}, e = all[k];
+    if (e == null) return null;
+    return typeof e === "number" ? { t: e, d: 0, ts: 0 } : e;
+  }
+  function resumeSeek(){
+    const k = resKey(); if (!k) return 0;
+    const e = resumeEntry(k); if (!e) return 0;
+    const t = +e.t || 0, d = +e.d || 0;
+    if (d && t / d > 0.95) return 0;      // почти досмотрено — начинаем с начала
+    return t > 3 ? t : 0;
+  }
+  // Сохранение позиции: не чаще раза в 5 секунд, а при паузе/закрытии — всегда.
+  function saveResume(force){
+    if (!curUrl) return;
+    const t = ownMode ? (vd.currentTime || 0) : curTime;
+    if (!t) return;
+    if (!force && Date.now() - lastRes < 5000) return;
+    lastRes = Date.now();
     const k = resKey(); if (!k) return;
+    const d = ownMode ? (vd.duration || dur || 0) : dur;
     const all = store.get("hk:res") || {};
-    all[k] = Math.floor(vd.currentTime || 0);
+    all[k] = { t: Math.floor(t), d: Math.floor(d || 0), ts: Date.now() };
     const ks = Object.keys(all);
     if (ks.length > 500) ks.slice(0, ks.length - 500).forEach(x => delete all[x]);
     store.set("hk:res", all);
@@ -237,9 +272,39 @@ async function release(key){
     const vol = $("#pVol"); if (document.activeElement !== vol) vol.value = vd.muted ? 0 : vd.volume;
     const sel = $("#pRate"), rr = String(vd.playbackRate);
     if ([...sel.options].some(o => o.value === rr)) sel.value = rr;
+    updateNextPeek();
   }
   function showCtl(){ if (!ownMode) return; pctl.classList.remove("hide"); clearTimeout(ctlTimer); if (!vd.paused) hideCtlSoon(); }
   function hideCtlSoon(){ clearTimeout(ctlTimer); ctlTimer = setTimeout(() => { if (ownMode && !vd.paused && pmsg.style.display === "none") pctl.classList.add("hide"); }, 3200); }
+
+  // Кнопка «следующая серия» поверх видео — появляется за 20 секунд до конца.
+  function updateNextPeek(){
+    if (!nextpeek) return;
+    const near = dur > 0 && curTime > 0 && (dur - curTime) <= 20;
+    nextpeek.hidden = !(near && idx < eps.length - 1);
+  }
+  // Индикатор жестов (громкость/яркость).
+  function showSwipe(icon, text){
+    if (!psw) return;
+    psw.innerHTML = svg(icon, 16) + "<span>" + text + "</span>";
+    psw.hidden = false;
+    clearTimeout(psw._t); psw._t = setTimeout(() => { psw.hidden = true; }, 900);
+  }
+  // Яркость «своего» плеера — через CSS-фильтр (отдельной яркости экрана в вебе нет).
+  function applyBright(v){ bright = v; try { vd.style.filter = "brightness(" + v + ")"; } catch(e){} }
+  // Понятная ошибка потока с кнопкой повтора вместо чёрного экрана.
+  function failStream(msg){
+    if (!perr) return;
+    perrmsg.textContent = msg || "Не удалось загрузить поток.";
+    perr.hidden = false; pbig.hidden = true; nextpeek.hidden = true;
+    const pb = $("#pbuf"); if (pb) pb.hidden = true;
+    pctl.classList.add("hide");
+  }
+  function retryStream(){
+    if (!curUrl) return;
+    perr.hidden = true; pmsg.style.display = "grid"; pmsg.textContent = "Повторная попытка…";
+    loadEpisode(curUrl, vd.currentTime || curTime || 0);
+  }
 
   function paintQualities(labels){
     const list = labels.slice().sort((a, b) => parseInt(b) - parseInt(a));
@@ -248,19 +313,21 @@ async function release(key){
     qs.value = quality;
   }
 
-  // Запуск разрешённого потока: hls.js (или нативный HLS в Safari)
-  async function openStream(links, key, keepTime){
+  // Запуск разрешённого потока: hls.js (или нативный HLS в Safari).
+  // at — позиция в секундах, с которой продолжить (0 — взять сохранённую).
+  async function openStream(links, key, at){
     const src = links[key]; if (!src) throw new Error("нет ссылки на поток");
-    const keep = keepTime ? (vd.currentTime || 0) : 0;
     await loadHls();
     if (location.hash !== here) return;
     destroyHls();
     curLinks = links;
     ownMode = true;
+    perr.hidden = true;
     try { vd.pause(); } catch(e){}
     vd.hidden = false; fr.hidden = true; fr.src = "about:blank";
     stageEl.dataset.mode = "own";
     pctl.hidden = false; pctl.classList.remove("hide"); pbig.hidden = true; tapx.hidden = false; p2x.hidden = true;
+    applyBright(bright);
     pmsg.style.display = "none";
     if (window.Hls && window.Hls.isSupported()){
       hls = new window.Hls({maxBufferLength: 30});
@@ -271,7 +338,7 @@ async function release(key){
     } else {
       vd.src = src;   // нативный HLS (Safari, iOS)
     }
-    const rs = keep > 3 ? keep : resumeSeek();
+    const rs = at > 3 ? at : resumeSeek();
     vd.onloadedmetadata = () => {
       dur = vd.duration || 0;
       if (rs > 3 && (!dur || rs < dur - 5)){ try { vd.currentTime = rs; } catch(e){} }
@@ -287,43 +354,80 @@ async function release(key){
   // иначе он перехватывает тапы, и у Kodik не прячется панель управления, а сама
   // кнопка паузы «залипает». Управление отдаём нативному плееру, а ускорение ×2
   // выносим в отдельную кнопку p2x в углу.
-  function toIframe(url){
+  function toIframe(url, at){
     ownMode = false; destroyHls(); clearTimeout(ctlTimer); curLinks = {};
+    perr.hidden = true; nextpeek.hidden = true;
     try { vd.pause(); } catch(e){}
     vd.hidden = true; fr.hidden = false;
     stageEl.dataset.mode = "";
     pctl.hidden = true; pctl.classList.remove("hide"); pbig.hidden = true; tapx.hidden = true;
     pmsg.style.display = "none";
     iframeRate = 1;
+    pendingResume = (at > 3 ? at : resumeSeek());
     p2x.hidden = !url; p2x.classList.remove("on"); p2x.textContent = "×2";
     fr.src = url ? withQuality(url, quality) : "about:blank";
   }
 
-  // Резолв ссылки Kodik и запуск своего плеера (с авто-откатом на iframe)
-  async function loadEpisode(url){
-    if (!useOwn()){ toIframe(url); return; }
-    const at = location.hash;
+  // Резолв ссылки Kodik и запуск своего плеера (с авто-откатом на iframe).
+  // at — позиция, с которой продолжить (для смены качества, чтобы не сбить время).
+  async function loadEpisode(url, at, cached){
+    if (!useOwn()){ toIframe(url, at); return; }
+    const at0 = location.hash;
     ownMode = false; destroyHls(); clearTimeout(ctlTimer); curLinks = {};
+    perr.hidden = true;
     try { vd.pause(); } catch(e){}
     vd.hidden = true; fr.hidden = true; fr.src = "about:blank";
     stageEl.dataset.mode = ""; pctl.hidden = true; pbig.hidden = true; tapx.hidden = true; p2x.hidden = true;
     pmsg.textContent = "Готовим поток…"; pmsg.style.display = "grid";
     try {
-      const d = await resolveStream(url);
-      if (location.hash !== at) return;
+      const d = cached && cached.links ? { default: cached.pick, qualities: cached.links } : await resolveStream(url);
+      if (location.hash !== at0) return;
       const links = d.qualities, keys = Object.keys(links);
       if (!keys.length) throw new Error("нет доступных качеств");
-      const pick = keys.find(k => k === qkey(quality)) || keys.find(k => String(k) === String(d.default))
+      const pick = (cached && cached.pick) || keys.find(k => k === qkey(quality)) || keys.find(k => String(k) === String(d.default))
         || keys.slice().sort((a, b) => parseInt(b) - parseInt(a))[0];
-      await openStream(links, pick, false);
+      await openStream(links, pick, at || 0);
     } catch(e){
-      if (location.hash !== at) return;
+      if (location.hash !== at0) return;
       toast("Свой плеер: " + ((e && e.message) || e));
-      toIframe(url);
+      toIframe(url, at);
     }
   }
 
   const watched = i => seenOf(db[v.key]).includes(i);
+  // Серия считается просмотренной не при открытии, а когда дошли до конца
+  // (энд серии) или почти до конца (>=90%). Так список «просмотрено» не засоряется.
+  function markSeen(i){
+    const d = db[v.key] || {};
+    const seen = seenOf(d);
+    if (seen.includes(i)) return;
+    const ns = [...new Set([...seen, i])];
+    noteEps(1);
+    saveItem(v, { seen: ns, maxEp: Math.max(...ns) });
+    if (!epanel.hidden) renderPanel();
+  }
+  // Предзагрузка следующей серии: заранее резолвим ссылку и греем CDN, чтобы
+  // автопереход стартовал почти без паузы. Второй <video> не создаём — это грозило
+  // бы двойным звуком; кэшируем только разрешённые ссылки.
+  async function preloadNext(){
+    if (!useOwn()) return;
+    const ni = idx + 1;
+    if (ni >= eps.length || (pre && pre.i === ni)) return;
+    const pos = eps[ni] && eps[ni].position, at = location.hash;
+    if (pos == null || !srcs[si]) return;
+    try {
+      const ep = (await anix.target(id, srcs[si].id, pos)).episode;
+      if (!ep || !ep.url || location.hash !== at) return;
+      const u = cleanPlayerUrl(ep.url);
+      const d = await resolveStream(u);
+      if (location.hash !== at) return;
+      const keys = Object.keys(d.qualities || {});
+      if (!keys.length) return;
+      const pick = keys.find(k => k === qkey(quality)) || keys.find(k => String(k) === String(d.default))
+        || keys.slice().sort((a, b) => parseInt(b) - parseInt(a))[0];
+      pre = { i: ni, url: u, links: d.qualities, pick };
+    } catch(e){}
+  }
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0"); };
   function paintProg(){
     const el = $("#prog"); if (!el) return;
@@ -358,29 +462,41 @@ async function release(key){
     clearTimeout(seekResume);
     if (was) seekResume = setTimeout(() => sendApi("play"), 450);
   }
-  // Пропуск опенинга/эндинга. Метки отдаёт сам Anixart для каждой серии:
-  // segments.opening / segments.ending = {start, end, title, is_skippable}.
-  // Режимы (S.skip): «auto» — перематываем сами, «btn» — показываем кнопку,
-  // «off» — выключено. Работает и в своём плеере, и в резервном (seekTo умеет оба).
-  let skipDone = "";   // какой сегмент уже пропущен — чтобы не перематывать повторно
+  // Пропуск опенинга кнопкой (автоскипа больше нет — плеер сам ничего не
+  // перематывает). Отрезок опенинга отдаёт сам Anixart для каждой серии:
+  // обычно segments.opening = {start, end, title, is_skippable}, но для части
+  // источников (Kodik) он приходит как segments.skip = {start, end, ...}.
+  // Берём тот, что есть. Кнопка «Пропустить опенинг» показывается, пока время
+  // внутри отрезка; если отрезок неизвестен (или не отмечается как пропускаемый)
+  // — кнопку не показываем вообще. Работает и в своём плеере, и в резервном
+  // (seekTo умеет оба).
+  let autoSkipAt = 0;
   function updateSkip(){
-    const mode = S.skip || "auto";
-    const op = segments && segments.opening, en = segments && segments.ending;
-    const opOn = op && op.is_skippable !== false, enOn = en && en.is_skippable !== false;
-    let hit = null;
-    if (opOn && curTime >= op.start && curTime < op.end) hit = { kind: "op", seg: op };
-    else if (enOn && curTime >= en.start && curTime < en.end) hit = { kind: "en", seg: en };
-
-    if (hit){
-      if (mode === "auto" && skipDone !== hit.kind){ skipDone = hit.kind; seekTo(hit.seg.end); return; }
-    } else skipDone = "";
-
-    if (mode === "btn" && hit){
-      skip.textContent = hit.seg.title || (hit.kind === "op" ? "Пропустить опенинг" : "Пропустить эндинг");
-      skip.dataset.seek = hit.seg.end; skip.dataset.kind = hit.kind; skip.hidden = false;
-    } else { skip.hidden = true; skip.dataset.seek = ""; skip.dataset.kind = ""; }
+    const op = segments && (segments.opening || segments.skip);
+    const mode = S.skip || "btn";
+    const inside = op && op.is_skippable !== false && curTime >= op.start && curTime < op.end;
+    if (inside && mode === "auto" && autoSkipAt !== op.end){
+      autoSkipAt = op.end; skip.hidden = true; skip.dataset.seek = ""; seekTo(op.end); return;
+    }
+    if (inside && mode === "btn"){
+      skip.textContent = "Пропустить опенинг"; skip.dataset.seek = op.end; skip.hidden = false; return;
+    }
+    skip.hidden = true; skip.dataset.seek = "";
   }
-  skip.onclick = () => { const t = +skip.dataset.seek || 0; if (t > 0) seekTo(t); skip.hidden = true; };
+  skip.onclick = () => { const t = +skip.dataset.seek || 0; skip.hidden = true; if (t > 0) seekTo(t); };
+
+  // Функция 5: «Пропустить филлер». Anixart помечает часть серий полем is_filler.
+  // Кнопку показываем, только когда для текущей серии признак есть и он true —
+  // ничего не выдумываем. Нажатие ведёт к следующей не-филлер серии.
+  let curFiller = false;
+  function updateFiller(){ if (skipf) skipf.hidden = !curFiller; }
+  if (skipf) skipf.onclick = () => {
+    let n = idx + 1;
+    while (n < eps.length && eps[n] && eps[n].is_filler === true) n++;
+    if (n < eps.length) play(n);
+    else if (idx + 1 < eps.length) play(idx + 1);
+    else toast("Серии закончились");
+  };
 
   // перемотка по полосе прогресса: клик и перетаскивание
   const track = $("#prog .track");
@@ -398,8 +514,12 @@ async function release(key){
   }
 
   // Жесты по видео — только для своего плеера (в резерве управление у Kodik):
-  // короткий тап — пауза/продолжить, удержание — ускорение ×2, двойной тап — ±10с.
+  // короткий тап — пауза/продолжить, удержание — ускорение ×2, двойной тап —
+  // ±10с, свайп вверх/вниз: слева — яркость, справа — громкость. Кнопки панели
+  // лежат выше оверлея и перехватывают свои тапы, а скролл страницы вне плеера
+  // жесты не затрагивают (оверлей покрывает только область видео).
   let holdTimer = 0, holding = false, lastTap = 0, tapTimer = 0, tapStartX = 0, ctlWasHidden = false;
+  let swipe = null;   // текущий жест {x, y, h, side, startVol, startBright, active}
   const setRate = r => { try { vd.playbackRate = r; } catch(e){} };
   const endHold = () => {
     clearTimeout(holdTimer); holdTimer = 0;
@@ -420,15 +540,41 @@ async function release(key){
     showCtl();
     try { tapx.setPointerCapture(e.pointerId); } catch(_){}
     tapStartX = e.clientX;
+    const r = tapx.getBoundingClientRect();
+    swipe = { x: e.clientX, y: e.clientY, h: r.height || 1, side: e.clientX < r.width / 2 ? "L" : "R",
+      startVol: vd.muted ? 0 : vd.volume, startBright: bright, active: false };
     clearTimeout(holdTimer); holdTimer = 0;
-    holdTimer = setTimeout(() => { holding = true; setRate(2); spd.hidden = false; }, 260);
+    holdTimer = setTimeout(() => { if (!swipe || !swipe.active){ holding = true; setRate(2); spd.hidden = false; } }, 260);
+  });
+  tapx.addEventListener("pointermove", e => {
+    if (!ownMode || !swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (!swipe.active){
+      if (Math.abs(dy) < 12) return;                              // ещё не жест
+      if (Math.abs(dx) > Math.abs(dy)){ swipe = null; return; }     // горизонталь — не наш жест
+      swipe.active = true; clearTimeout(holdTimer); holdTimer = 0; holding = false; spd.hidden = true;
+    }
+    if (swipe.side === "R"){
+      const v = Math.max(0, Math.min(1, swipe.startVol - dy / swipe.h));
+      vd.volume = v; vd.muted = v === 0;
+      showSwipe(v === 0 ? "volume-x" : "volume", Math.round(v * 100) + "%");
+    } else {
+      const b = Math.max(0.2, Math.min(1.6, swipe.startBright - dy / swipe.h));
+      applyBright(b);
+      showSwipe("sun", Math.round(b * 100) + "%");
+    }
   });
   tapx.addEventListener("pointerup", e => {
     if (!ownMode) return;
+    const wasSwipe = swipe && swipe.active;
+    swipe = null;
+    if (wasSwipe){ clearTimeout(holdTimer); holdTimer = 0; paintCtl(); showCtl(); return; }
     if (holding){ endHold(); return; }
     clearTimeout(holdTimer); holdTimer = 0;
     const now = Date.now();
-    if (now - lastTap < 280){
+    // окно двойного тапа меньше задержки одиночного — иначе пауза успевала бы
+    // сработать до распознавания двойного тапа (перемотка + пауза сразу)
+    if (now - lastTap < 260){
       clearTimeout(tapTimer); lastTap = 0;
       const left = (e.clientX || tapStartX) < tapx.getBoundingClientRect().width / 2;
       dbl(left ? -10 : 10);
@@ -437,9 +583,9 @@ async function release(key){
     // панель была скрыта — тап лишь показывает её, не ставя паузу
     if (ctlWasHidden){ lastTap = 0; showCtl(); return; }
     lastTap = now;
-    tapTimer = setTimeout(() => { togglePlay(); showCtl(); }, 240);
+    tapTimer = setTimeout(() => { togglePlay(); showCtl(); }, 280);
   });
-  tapx.addEventListener("pointercancel", endHold);
+  tapx.addEventListener("pointercancel", () => { swipe = null; endHold(); });
   tapx.addEventListener("contextmenu", e => e.preventDefault());
 
   // ×2 для резервного плеера — отдельная кнопка, чтобы не перекрывать тапы Kodik
@@ -457,12 +603,33 @@ async function release(key){
   $("#pMute").onclick = () => { vd.muted = !vd.muted; paintCtl(); };
   $("#pVol").oninput = e => { const x = +e.target.value; vd.volume = x; vd.muted = x === 0; paintCtl(); };
   $("#pRate").onchange = e => { const r = +e.target.value; vd.playbackRate = r; S.rate = String(r); saveS(); };
-  $("#pPip").onclick = async () => {
-    try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (vd.requestPictureInPicture) await vd.requestPictureInPicture(); else toast("Картинка в картинке недоступна"); }
-    catch(e){ toast("Картинка в картинке недоступна"); }
+  const pipBtn = $("#pPip");
+  const pipOK = (("pictureInPictureEnabled" in document) && document.pictureInPictureEnabled)
+    || typeof vd.requestPictureInPicture === "function" || typeof vd.webkitSetPresentationMode === "function";
+  if (!pipOK) pipBtn.hidden = true;      // браузер не умеет — кнопку просто не показываем
+  pipBtn.onclick = async () => {
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else if (vd.requestPictureInPicture) await vd.requestPictureInPicture();
+      else if (vd.webkitSetPresentationMode) vd.webkitSetPresentationMode("picture-in-picture");
+    } catch(e){}
   };
   $("#pFull").onclick = () => fullscreen(stageEl);
   fsb.onclick = () => fullscreen(stageEl);
+  nextpeek.onclick = () => play(idx + 1);
+  perrbtn.onclick = retryStream;
+
+  // Меню «⋯»: внутри лежат те же кнопки-иконки (полный экран, открыть снаружи,
+  // перезагрузить плеер) — id и обработчики у них не менялись. Меню закрывается
+  // после выбора пункта и по нажатию вне его.
+  const pmore = $("#pmore"), pmenu = $("#pmenu");
+  const closeMenu = () => { if (pmenu) pmenu.hidden = true; };
+  const onDocDown = e => { if (pmenu && !pmenu.hidden && !pmenu.contains(e.target) && !pmore.contains(e.target)) closeMenu(); };
+  if (pmore && pmenu){
+    pmore.onclick = e => { e.stopPropagation(); pmenu.hidden = !pmenu.hidden; };
+    pmenu.onclick = e => { if (e.target.closest("button")) closeMenu(); };
+    document.addEventListener("pointerdown", onDocDown);
+  }
 
   // шкала прогресса в панели (перемотка кликом и перетаскиванием)
   const pSeek = $("#pSeek");
@@ -480,25 +647,37 @@ async function release(key){
   }
 
   // события <video> своего плеера
-  vd.addEventListener("loadedmetadata", () => { dur = vd.duration || dur; paintCtl(); });
+  vd.addEventListener("loadedmetadata", () => { dur = vd.duration || dur; perr.hidden = true; paintCtl(); });
   const pbuf = $("#pbuf");
   vd.addEventListener("waiting", () => { if (pbuf) pbuf.hidden = false; });
   vd.addEventListener("stalled", () => { if (pbuf) pbuf.hidden = false; });
-  vd.addEventListener("playing", () => { if (pbuf) pbuf.hidden = true; });
+  vd.addEventListener("playing", () => { if (pbuf) pbuf.hidden = true; perr.hidden = true; });
   vd.addEventListener("canplay", () => { if (pbuf) pbuf.hidden = true; });
   vd.addEventListener("seeked", () => { if (pbuf) pbuf.hidden = true; });
   vd.addEventListener("timeupdate", () => {
     if (!ownMode) return;
     curTime = vd.currentTime; if (vd.duration) dur = vd.duration;
     paintCtl(); updateSkip();
-    if (Date.now() - lastRes > 5000){ lastRes = Date.now(); saveResume(); }
+    if (dur && curTime / dur >= 0.9) markSeen(idx);
+    if (Date.now() - lastRes > 5000) saveResume();
+    if (idx < eps.length - 1 && dur && (dur - curTime) <= 30) preloadNext();
   });
   vd.addEventListener("play", () => { playing = true; paintCtl(); hideCtlSoon(); });
-  vd.addEventListener("pause", () => { playing = false; paintCtl(); showCtl(); saveResume(); });
+  vd.addEventListener("pause", () => { playing = false; paintCtl(); showCtl(); saveResume(true); });
   vd.addEventListener("volumechange", paintCtl);
   vd.addEventListener("ratechange", paintCtl);
-  vd.addEventListener("ended", () => { playing = false; paintCtl(); saveResume(); if (autoplayOn && idx < eps.length - 1) play(idx + 1); });
-  stageEl.addEventListener("pointermove", showCtl);
+  vd.addEventListener("error", () => { if (ownMode && curUrl) failStream("Не удалось воспроизвести поток."); });
+  // защита от двойного срабатывания автоперехода (энд и message могут прийти разом)
+  const nextEp = () => { if (autoplayOn && idx < eps.length - 1 && Date.now() - autoLock > 1500){ autoLock = Date.now(); play(idx + 1); } };
+  vd.addEventListener("ended", () => { playing = false; paintCtl(); markSeen(idx); saveResume(true); nextEp(); });
+  // контролы всплывают от движения мыши, но не мешают активному свайпу-жесту
+  stageEl.addEventListener("pointermove", () => { if (!swipe || !swipe.active) showCtl(); });
+
+  // смена ориентации/размера и вход-выход из полного экрана не должны ломать панель
+  const onFsChange = () => { paintCtl(); showCtl(); };
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  window.addEventListener("orientationchange", onFsChange);
 
   function epName(i){ return "Серия " + (eps[i] ? eps[i].position : (i + 1)); }
 
@@ -555,7 +734,6 @@ async function release(key){
     eplab.textContent = eps.length ? epName(idx) : "Нет серий";
     $("#prev").disabled = idx <= 0;
     $("#next").disabled = idx >= eps.length - 1;
-    if (eps[idx + 1]){ nextlab.textContent = epName(idx + 1); nextcard.hidden = false; } else nextcard.hidden = true;
     if (!epanel.hidden) renderPanel();
   }
 
@@ -567,7 +745,7 @@ async function release(key){
   async function play(i, noFallback){
     if (i < 0 || i >= eps.length) return;
     idx = i;
-    pmsg.textContent = "Загрузка серии…"; pmsg.style.display = "grid"; skip.hidden = true;
+    pmsg.textContent = "Загрузка серии…"; pmsg.style.display = "grid"; skip.hidden = true; skipf.hidden = true; curFiller = false;
     tapx.hidden = true; spd.hidden = true; holding = false; clearTimeout(holdTimer); holdTimer = 0;
     let ep = null;
     try { ep = (await anix.target(id, srcs[si].id, eps[i].position)).episode; } catch(e){}
@@ -582,39 +760,42 @@ async function release(key){
       pmsg.textContent = "Видео недоступно для этой озвучки. Выберите другую озвучку или источник.";
       pmsg.style.display = "grid"; return;
     }
-    segments = ep.segments || null;
+    segments = ep.segments || null; autoSkipAt = 0;
+    curFiller = ep.is_filler === true; updateFiller();   // кнопка «Пропустить филлер»
     curUrl = cleanPlayerUrl(ep.url); curTime = 0; dur = 0; paintProg();
     updOpen();
-    await loadEpisode(curUrl);
+    // если ссылка этой серии уже предзагружена — стартуем сразу по кэшу
+    const cached = (pre && pre.i === i && pre.url === curUrl) ? pre : null;
+    if (cached) pre = null;
+    await loadEpisode(curUrl, 0, cached);
     if (location.hash !== here) return;
-    const d = db[v.key] || {};
-    const wasSeen = seenOf(d).includes(i);
-    const seen = [...new Set([...seenOf(d), i])];
-    if (!wasSeen) noteEps(1);
-    saveItem(v, {ep: i, pos: eps[i].position, q: quality, seen, maxEp: Math.max(...seen)});
+    // Серию НЕ отмечаем просмотренной при открытии — только когда дойдём до конца
+    // (см. markSeen). Здесь лишь фиксируем, что это текущая серия и её качество.
+    saveItem(v, {ep: i, pos: eps[i].position, q: quality});
     logView(v.key, v.title, epName(i));
-    sync(); skipDone = ""; skip.hidden = true;   // метки применит updateSkip по ходу времени
+    sync(); skip.hidden = true;   // метки применит updateSkip по ходу времени
+    // Функция 7: график настроения под плеером — по текущей серии
+    if (typeof moodUI === "function") moodUI(v);
   }
 
   async function loadSources(){
-    srcs = []; si = 0;
+    srcs = []; si = 0; pre = null;
     if (trs[ti]) { try { srcs = ((await anix.sources(id, trs[ti].id)).sources) || []; } catch(e){} }
     if (location.hash !== here) return;
     ss.innerHTML = srcs.length ? srcs.map((s, i) => `<option value="${i}">${esc(s.name || "Источник")}</option>`).join("") : '<option>Нет источника</option>';
     ss.value = "0";
   }
   async function loadEps(){
-    eps = [];
+    eps = []; pre = null;
     if (trs[ti] && srcs[si]) { try { eps = (((await anix.episodes(id, trs[ti].id, srcs[si].id)).episodes) || []).slice().sort((a, b) => a.position - b.position); } catch(e){} }
     if (location.hash !== here) return;
   }
 
-  nextcard.onclick = () => play(idx + 1);
   $("#prev").onclick = () => play(idx - 1);
   $("#next").onclick = () => play(idx + 1);
   ts.onchange = async e => {
     ti = +e.target.value; closePanel();
-    saveItem(v, {voice: trs[ti] ? trs[ti].id : null});
+    saveItem(v, {voice: trs[ti] ? trs[ti].id : null, voiceName: trs[ti] ? (trs[ti].name || null) : null});
     await loadSources(); await loadEps(); idx = 0; sync();
     if (location.hash !== here) return;
     if (eps.length) play(0); else { eplab.textContent = "Нет серий"; pmsg.textContent = "Для этой озвучки нет доступных серий."; pmsg.style.display = "grid"; }
@@ -627,47 +808,88 @@ async function release(key){
   };
   qs.onchange = e => {
     quality = e.target.value; saveItem(v, {q: quality});
+    const at = ownMode ? (vd.currentTime || curTime || 0) : curTime || 0;
     // свой плеер: если качество уже разрешено — переключаем без повторного резолва
-    if (ownMode && curLinks[qkey(quality)]){ openStream(curLinks, qkey(quality), true).catch(e => { toast("Свой плеер: " + ((e && e.message) || e)); toIframe(curUrl); }); return; }
+    if (ownMode && curLinks[qkey(quality)]){
+      openStream(curLinks, qkey(quality), at).catch(e => { toast("Свой плеер: " + ((e && e.message) || e)); toIframe(curUrl, at); });
+      return;
+    }
     if (curUrl && pmsg.style.display === "none"){
-      if (useOwn()) loadEpisode(curUrl);
+      // смена качества НЕ должна сбрасывать время — передаём текущую позицию
+      if (useOwn()) loadEpisode(curUrl, at);
       else fr.src = withQuality(curUrl, quality);
     }
   };
   $("#openlink").onclick = () => { if (curUrl) window.open(curUrl, "_blank", "noopener"); };
   $("#retryBtn").onclick = () => {
     if (!curUrl) return;
-    if (useOwn()) loadEpisode(curUrl);
+    const at = ownMode ? (vd.currentTime || curTime || 0) : curTime || 0;
+    if (useOwn()) loadEpisode(curUrl, at);
     else { pmsg.style.display = "none"; fr.src = withQuality(curUrl, quality) + (curUrl.includes("?") ? "&" : "?") + "r=" + Date.now(); }
   };
 
   const onMsg = e => {
     if (!/kodik/i.test(e.origin || "")) return;
     const d = e.data, k = typeof d === "string" ? d : (d && (d.key || d.type));
-    if (k === "kodik_player_video_ended"){ if (autoplayOn && idx < eps.length - 1) play(idx + 1); }
-    else if (k === "kodik_player_duration_update"){ dur = +(d && (d.value ?? d.duration)) || 0; paintProg(); }
+    if (k === "kodik_player_video_ended"){
+      markSeen(idx); saveResume(true);
+      if (autoplayOn && idx < eps.length - 1 && Date.now() - autoLock > 1500){ autoLock = Date.now(); play(idx + 1); }
+    }
+    else if (k === "kodik_player_duration_update"){
+      dur = +(d && (d.value ?? d.duration)) || 0;
+      // вернуть позицию в резервном плеере можно только когда длительность известна
+      if (pendingResume > 3 && dur > pendingResume + 5){ const r = pendingResume; pendingResume = 0; seekTo(r); }
+      paintProg();
+    }
     else if (k === "kodik_player_play" || k === "kodik_player_video_started"){ playing = true; if (iframeRate === 2) sendApi("speed", { speed: 2 }); }
-    else if (k === "kodik_player_pause"){ playing = false; }
+    else if (k === "kodik_player_pause"){ playing = false; saveResume(true); }
     else if (k === "kodik_player_seek"){ const v = +(d && d.value); seekAt = 0; if (Number.isFinite(v)) curTime = v; paintProg(); }
     else if (k === "kodik_player_time_update"){
       const t = +(d && (d.value ?? d.time)) || 0;
       // пока перемотка применяется, полоса не должна отпрыгивать на старое время
       if (seekAt && Date.now() - seekAt < 2500 && Math.abs(t - curTime) > 4) return;
-      seekAt = 0; curTime = t; paintProg(); updateSkip();
+      seekAt = 0; curTime = t; paintProg(); updateSkip(); updateNextPeek();
+      if (dur && curTime / dur >= 0.9) markSeen(idx);
+      if (Date.now() - lastRes > 5000) saveResume();
     }
   };
   window.addEventListener("message", onMsg);
+  const onHide = () => { if (document.hidden) saveResume(true); };
+  const onPageHide = () => saveResume(true);
+  document.addEventListener("visibilitychange", onHide);
+  window.addEventListener("pagehide", onPageHide);
   cleanup = () => {
     window.removeEventListener("message", onMsg);
-    saveResume(); clearTimeout(ctlTimer); clearTimeout(holdTimer); clearTimeout(tapTimer);
+    document.removeEventListener("visibilitychange", onHide);
+    document.removeEventListener("pointerdown", onDocDown);
+    window.removeEventListener("pagehide", onPageHide);
+    document.removeEventListener("fullscreenchange", onFsChange);
+    document.removeEventListener("webkitfullscreenchange", onFsChange);
+    window.removeEventListener("orientationchange", onFsChange);
+    saveResume(true);
+    clearTimeout(ctlTimer); clearTimeout(holdTimer); clearTimeout(tapTimer);
+    clearTimeout(seekResume); clearTimeout(pdblEl._t); clearTimeout(psw._t);
     destroyHls();
+    // гасим старый поток, чтобы не осталось двойного звука и утечек
+    try { vd.pause(); } catch(e){}
+    try { vd.removeAttribute("src"); vd.load(); } catch(e){}
+    fr.src = "about:blank";
   };
 
   saveItem(v, {genres: v.genres});
+  // имя выбранной озвучки — новое поле voiceName (старое voice не трогаем),
+  // нужно для «любимой озвучки» в Anifreex Wrapped
+  if (trs[ti]) saveItem(v, {voiceName: trs[ti].name || null});
   paintStatus(); sync(); updOpen();
   $("#myr").value = (db[v.key] || {}).rating || ""; $("#mynote").value = (db[v.key] || {}).note || "";
   $("#myr").onchange = e => { saveItem(v, {rating: +e.target.value || null, ratedAt: Date.now()}); toast("Оценка сохранена"); };
   $("#mynote").onchange = e => { saveItem(v, {note: e.target.value.trim()}); toast("Заметка сохранена"); };
+  // Описание: показываем первые 4 строки; кнопку «Ещё» — только если текст не поместился целиком
+  const dmore = $("#dmore"), descr = $("#descr"), dtx = $("#descrTxt");
+  if (dmore && dtx){
+    requestAnimationFrame(() => { if (dtx.scrollHeight > dtx.clientHeight + 2) dmore.hidden = false; });
+    dmore.onclick = () => { const open = descr.classList.toggle("open"); dmore.textContent = open ? "Свернуть" : "Ещё"; };
+  }
   await loadSources(); await loadEps();
   if (location.hash !== here) return;
   idx = Math.min(rec.ep || 0, Math.max(eps.length - 1, 0));
@@ -684,6 +906,10 @@ const baseTitle = t => String(t || "")
 const clean = s => String(s || "").toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
 const sameFran = (base, title) => { const b = clean(base), t = clean(title); return !!b && (t.startsWith(b) || b.startsWith(t)); };
 
+// Маленькая карточка для лент «Другие части» и «Похожее»: обложка, название в две
+// строки с обрезкой, под ним год и тип. Клик ведёт на страницу тайтла, как раньше.
+const relCard = o => `<a class="rcard" href="#/release/${esc(o.key)}"><div class="rp">${posterImg(o.posterUrl)}</div><div class="rt">${esc(o.title)}</div><div class="rs">${[o.year, o.kind].filter(Boolean).map(x => esc(String(x))).join(" · ")}</div></a>`;
+
 async function loadRelated(rel){
   const host = $("#rel"); if (!host) return;
   const here = location.hash;
@@ -693,6 +919,6 @@ async function loadRelated(rel){
   const parts = all.filter(x => sameFran(base, x.title)).sort((a, b) => (+a.year || 0) - (+b.year || 0));
   const sim = all.filter(x => !parts.includes(x));
   if (location.hash !== here) return;
-  host.innerHTML = (parts.length ? `<h2>Другие части</h2><div class="hs">${parts.map(cardEl).join("")}</div>` : "")
-    + (sim.length ? `<h2>Похожее</h2>${grid(sim)}` : "");
+  host.innerHTML = (parts.length ? `<h2>Другие части</h2><div class="rrow">${parts.map(relCard).join("")}</div>` : "")
+    + (sim.length ? `<h2>Похожее</h2><div class="rrow">${sim.map(relCard).join("")}</div>` : "");
 }

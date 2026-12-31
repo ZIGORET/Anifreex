@@ -65,9 +65,23 @@ function syncMergeDb(a, b){
   }
   return out;
 }
+// Позиции просмотра. Новый формат: {t,d,ts} — время, длительность, время
+// изменения. При конфликте побеждает запись с более свежим ts; для старых
+// числовых значений ts считаем 0 (самые старые), а t — само число.
+function syncResEntry(e){
+  if (e == null) return null;
+  if (typeof e === "number") return { t: syncNum(e), d: 0, ts: 0 };
+  return { t: syncNum(e.t), d: syncNum(e.d), ts: syncNum(e.ts) };
+}
 function syncMergeRes(a, b){
-  const out = { ...(a || {}) };
-  for (const k in (b || {})) out[k] = Math.max(syncNum(out[k]), syncNum(b[k]));
+  const out = {};
+  const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  for (const k of keys){
+    const x = syncResEntry((a || {})[k]), y = syncResEntry((b || {})[k]);
+    if (!x){ out[k] = y; continue; }
+    if (!y){ out[k] = x; continue; }
+    out[k] = (y.ts > x.ts) ? y : x;
+  }
   return out;
 }
 function syncMergeLog(a, b){

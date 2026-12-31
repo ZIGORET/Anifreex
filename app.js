@@ -136,12 +136,18 @@ function nyApply(){
     ban = document.createElement("div"); ban.id = "ny"; app.before(ban);
     ban.onclick = e => { if (e.target.closest("button")) nyResults(); };
   }
-  ban.hidden = !(on && (page === "home" || page === ""));
   const left = Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 864e5);
   ban.innerHTML = `<span>${svg("tree", 20)} ${m === 11 ? "До Нового года " + plur(left, "день", "дня", "дней") : "С Новым годом!"}</span><button class="btn">Мои итоги</button>`;
+  // Динамический текст плашки (дни → часы/минуты/секунды → поздравление) и её
+  // видимость обновляет nyTick из extras.js; он же сам перезапускается по таймеру.
+  if (typeof nyTick === "function") nyTick();
+  else ban.hidden = !(on && (page === "home" || page === ""));
   nySnow(on && S.snow !== "0" && page !== "settings" && !matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 function nyResults(){
+  // «Мои итоги» открывают Anifreex Wrapped (extras.js). Если extras.js не
+  // загрузился — показываем прежнюю простую сводку, чтобы кнопка не «ломалась».
+  if (typeof anxWrapped === "function"){ anxWrapped(); return; }
   const all = Object.values(db).filter(d => d.status || d.fav);
   const eps = all.reduce((n, d) => n + seenOf(d).length, 0);
   let sh = $("#quick");

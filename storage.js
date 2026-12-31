@@ -124,7 +124,7 @@ function toast(t, ic){ if (S.toasts === "0") return; const e = $("#toast"); e.in
 // Поле в настройках можно очистить: тогда пойдёт публичная цепочка прокси, а при
 // её неудаче — авто-откат на резервный плеер.
 const DEFAULT_PROXY = "https://anifreex.igorkorobko88.workers.dev";
-const S = {name:"Аниме-фан", avatar:"fox", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:DEFAULT_PROXY, rate:"1", skip:"auto", ...(store.get("hk:set") || {})};
+const S = {name:"Аниме-фан", avatar:"fox", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:DEFAULT_PROXY, rate:"1", skip:"btn", ...(store.get("hk:set") || {})};
 const saveS = () => store.set("hk:set", S);
 const avatarHTML = cls => `<div class="${cls}">${S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : svg(avName(S.avatar))}</div>`;
 const THEMES = ["dark", "light", "amoled"];

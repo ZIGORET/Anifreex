@@ -72,15 +72,16 @@ svg.ic{display:inline-block;vertical-align:-.18em;flex:none}
 .sk{aspect-ratio:2/3;border-radius:14px;background:linear-gradient(100deg,var(--card) 30%,var(--line) 50%,var(--card) 70%) 0 0/200% 100%;animation:sh 1.2s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}.card .p{transition:none}}
-.watch{display:grid;gap:18px;grid-template-columns:1fr}
+.watch{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){.watch{grid-template-columns:1fr 320px}}
 .stage{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .stage video,.stage iframe{width:100%;height:100%;border:0;display:block}
-.tapx{position:absolute;inset:0;z-index:2;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tapx{position:absolute;inset:0;z-index:2;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tapx[hidden]{display:none}
 .spd{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:7;padding:6px 14px;border-radius:999px;background:#000a;color:#fff;font:600 13px var(--font);pointer-events:none;backdrop-filter:blur(4px)}
 .spd[hidden]{display:none}
-#skip{position:absolute;right:14px;bottom:64px;display:none;z-index:6}
+#skip{position:absolute;right:14px;bottom:64px;z-index:8;min-height:44px}
+#skip[hidden]{display:none}
 /* --- свой плеер: видео и контролы --- */
 .stage[data-mode=own]{cursor:default}
 .stage video[hidden],.stage iframe[hidden]{display:none}
@@ -112,6 +113,16 @@ svg.ic{display:inline-block;vertical-align:-.18em;flex:none}
 .p2x{position:absolute;right:14px;top:14px;z-index:8;padding:6px 12px;border-radius:999px;border:1px solid #ffffff40;background:#0009;color:#fff;font:600 12px var(--font);cursor:pointer;backdrop-filter:blur(4px)}
 .p2x[hidden]{display:none}
 .p2x.on{background:var(--acc);border-color:transparent}
+/* индикатор жестов (громкость справа / яркость слева) */
+.psw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;background:#000c;color:#fff;font:600 15px var(--font);pointer-events:none;backdrop-filter:blur(6px)}
+.psw[hidden]{display:none}
+/* кнопка «следующая серия» поверх видео — появляется за 20 c до конца */
+.nextpeek{position:absolute;right:14px;bottom:64px;z-index:8;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:600 13px var(--font);cursor:pointer;box-shadow:0 6px 20px #0006;transition:filter .15s}
+.nextpeek[hidden]{display:none}
+.nextpeek:hover{filter:brightness(1.08)}
+/* ошибка потока: сообщение и кнопка повтора вместо чёрного экрана */
+.perr{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center;color:#e8e8ff;font-size:14px;background:#05060c}
+.perr[hidden]{display:none}
 @media(max-width:640px){.pctl{gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.pctl input[type=range]{display:none}.pctl button{min-width:30px}}
 .stage:fullscreen,.stage:-webkit-full-screen{aspect-ratio:auto;border-radius:0}
 .bar{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
@@ -168,9 +179,22 @@ main{padding-bottom:190px}
 #cont a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}#cont button{border:0;background:none;cursor:pointer}
 /* --- liquid glass --- */
 .glass{background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--text) 13%,transparent);box-shadow:0 10px 32px #0003,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)}
-/* --- новый плеер / навигация серий --- */
-.pbar{display:flex;gap:8px;align-items:center;margin-top:12px;padding:8px;border-radius:20px;flex-wrap:wrap}
-.pbar select{border:0;background:color-mix(in srgb,var(--text) 8%,transparent);border-radius:12px;padding:11px 10px}
+/* --- новый плеер / навигация серий: два ряда --- */
+.pbar{position:relative;display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-top:12px;padding:8px;border-radius:20px}
+.pbar .prow{display:flex;gap:8px;align-items:center;overflow:visible}
+.pbar .prow .nb{flex:0 0 auto}
+.pbar select{border:0;background:color-mix(in srgb,var(--text) 8%,transparent);border-radius:12px;padding:11px 10px;min-height:44px}
+#ts{flex:2 1 0;min-width:0}
+#ss{flex:1 1 0;min-width:0}
+#qs{flex:.8 1 0;min-width:0}
+/* выпадающее меню «⋯»: те же кнопки-иконки, но строкой с подписью */
+.pmenu{position:absolute;right:8px;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:200px;padding:6px;border-radius:16px;border:1px solid color-mix(in srgb,var(--text) 13%,transparent);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 32px #0003,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent)}
+.pmenu[hidden]{display:none}
+.pmenu .nb{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-width:0;min-height:44px;height:auto;padding:0 12px;font-size:14px;font-weight:600;border:0;border-radius:12px;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;text-align:left}
+.pmenu .nb:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 24%,transparent)}
+.pmenu .nb[hidden]{display:none}
+.pmenu .nb span{white-space:nowrap}
+.pmenu .nb svg{flex:0 0 auto}
 .nb{min-width:46px;height:46px;border-radius:14px;border:0;background:color-mix(in srgb,var(--text) 8%,transparent);cursor:pointer;font-size:19px;display:grid;place-items:center;color:inherit}
 .nb:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 32%,transparent)}
 .nb:disabled{opacity:.3;cursor:default}
@@ -296,9 +320,15 @@ html.ny header::after{content:"";position:absolute;left:0;right:0;bottom:-8px;he
 @keyframes nyb{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){html.ny header::after{animation:none}}
 /* --- новогодняя красота --- */
-html.ny #ny{width:calc(100% - 24px);max-width:1068px;padding:14px 18px;border-radius:22px;color:#fff;background:radial-gradient(circle at 12% 20%,#fff5 1px,#0000 2px) 0 0/38px 34px,linear-gradient(120deg,#0f3d5c,#5a1f4e 55%,#8a1f2b);border:1px solid #ffffff33;box-shadow:0 8px 24px #0004,0 0 18px #ffd23f22}
+html.ny #ny{width:calc(100% - 24px);max-width:1068px;padding:11px 14px;border-radius:22px;color:#fff;background:radial-gradient(circle at 12% 20%,#fff5 1px,#0000 2px) 0 0/38px 34px,linear-gradient(120deg,#0f3d5c,#5a1f4e 55%,#8a1f2b);border:1px solid #ffffff33;box-shadow:0 8px 24px #0004,0 0 18px #ffd23f22}
 html.ny #ny[hidden]{display:none}
 html.ny #ny .btn{background:#ffd23f!important;color:#3a2500;border:0;font-weight:700;white-space:nowrap}
+/* Текст плашки — всегда в одну строку: не переносится и не налезает на кнопку.
+   Кнопка не сжимается, а текст при нехватке места аккуратно уменьшается. */
+#ny{gap:9px}
+#ny>span{flex:1 1 auto;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3.3vw,15px)}
+#ny>span small{display:block;white-space:normal;font-weight:400;opacity:.85;font-size:12px}
+#ny>.btn{flex:none;padding:8px 12px;font-size:13.5px}
 html.ny header::after{bottom:-13px;height:16px;background:radial-gradient(circle at 10px 9px,#ff5a5f 4px,#ff5a5f55 6px,#0000 8px) 0 0/80px 16px repeat-x,radial-gradient(circle at 30px 11px,#ffd23f 4px,#ffd23f55 6px,#0000 8px) 0 0/80px 16px repeat-x,radial-gradient(circle at 50px 9px,#3ddc84 4px,#3ddc8455 6px,#0000 8px) 0 0/80px 16px repeat-x,radial-gradient(circle at 70px 11px,#4ea8ff 4px,#4ea8ff55 6px,#0000 8px) 0 0/80px 16px repeat-x,linear-gradient(#3a5a4488,#3a5a4488) 0 3px/100% 2px no-repeat,var(--bg)}
 /* --- сугроб внутри панели --- */
 .tabs .pill,.tabs>a{position:relative;overflow:visible!important}
@@ -422,3 +452,72 @@ html[data-mini="0"] #cont{display:none!important}
 .homebar #rnd{flex:none;min-width:54px;height:54px;padding:0 12px;border-radius:50%;display:grid;place-items:center;font-size:24px;border:0;background:linear-gradient(135deg,var(--acc),#7a5cf0);box-shadow:0 6px 18px #0005;transition:transform .2s}
 .homebar #rnd:active{transform:rotate(25deg) scale(.92)}
 html[data-brut] .homebar #rnd{background:var(--acc)!important}
+
+/* ===== страница аниме: описание на всю ширину + лента маленьких карточек ===== */
+.descr{grid-column:1/-1;min-width:0;margin-top:18px}
+.descr p{margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.descr.open p{-webkit-line-clamp:unset;display:block;overflow:visible}
+.descr #dmore{margin-top:10px}
+.descr #dmore[hidden]{display:none}
+#rel{min-width:0}
+.rrow{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-ms-overflow-style:none}
+.rrow::-webkit-scrollbar{display:none}
+.rcard{flex:0 0 112px;min-width:0;display:grid;gap:6px;align-content:start;color:inherit}
+.rcard .rp{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.rcard .rp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
+.rcard .rp img.ld{opacity:1}
+.rcard .rt{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rcard .rs{color:var(--dim);font-size:12px}
+/* «Моя оценка» и «Заметка»: перенос строки вместо растягивания колонки (иначе на телефоне страница «съезжает») */
+.mine{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mine .inp{flex:1 1 160px;min-width:0}
+
+/* ===================== extras.js: новые функции ===================== */
+/* кнопка «Пропустить филлер» — над кнопкой «Пропустить опенинг» */
+#skipf{position:absolute;right:14px;bottom:116px;z-index:8;min-height:44px}
+#skipf[hidden]{display:none}
+/* прокручиваемое содержимое модалки (общий контейнер #quick/.qs) */
+.qs.scroll{max-height:min(84vh,760px);overflow-y:auto;overscroll-behavior:contain}
+/* салют на canvas */
+.anx-fw{position:fixed;inset:0;z-index:45;pointer-events:none}
+/* блок подборок на главной */
+.anx-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.anx-tools .anxtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 8px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--text);text-align:center;transition:transform .15s}
+.anx-tools .anxtile:active{transform:scale(.97)}
+.anx-tools .anxtile i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000))}
+.anx-tools .anxtile span{font-size:12.5px;font-weight:600;line-height:1.2}
+/* ползунки вайб-поиска */
+.vrow{display:grid;gap:6px;font-size:13.5px;color:var(--dim);margin:2px 0}
+.vrow input[type=range]{width:100%;accent-color:var(--acc)}
+/* ---- Anifreex Wrapped ---- */
+.wr-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.wr-head b{font:800 19px var(--head);display:flex;align-items:center;gap:8px}
+.wr-head small{color:var(--dim)}
+.wr-hero{text-align:center;padding:14px;border-radius:18px;background:linear-gradient(120deg,#141034,#3a1030 60%,#0a0c16);color:#fff}
+.wr-hero b{display:block;font:800 46px var(--head);color:#ff7a8a}
+.wr-hero span{font-weight:600}
+.wr-hero small{display:block;color:#c9c5da;font-size:12px;margin-top:6px}
+.wr-block{margin-top:14px}
+.wr-block h3{font:700 15px var(--head);margin:0 0 8px}
+.wr-tops{display:grid;gap:8px}
+.wr-top{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;border:1px solid var(--line)}
+.wr-top .wr-no{flex:none;width:24px;text-align:center;font:800 15px var(--head);color:var(--acc)}
+.wr-top .pi{width:40px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:var(--card)}
+.wr-top b{display:block;font-size:13.5px;line-height:1.25}
+.wr-top small{color:var(--dim);font-size:12px}
+.wr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.wr-cell{padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.wr-cell small{color:var(--dim);font-size:12px;display:block}
+.wr-cell b{font:700 15px var(--head);word-break:break-word}
+/* ---- график настроения ---- */
+.anxmood{margin-top:12px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.moodhead{font-weight:600;font-size:13.5px;margin-bottom:8px}
+.moodbtns{display:flex;gap:6px;flex-wrap:wrap}
+.moodb{font-size:20px;line-height:1;padding:7px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .12s}
+.moodb:active{transform:scale(.92)}
+.moodb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.moodgraph{margin-top:12px}
+.moodrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.moodcol{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:34px}
+.moodcol b{font-size:20px;line-height:1}
+.moodcol small{color:var(--dim);font-size:11px}

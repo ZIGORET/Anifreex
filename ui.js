@@ -81,6 +81,8 @@ async function home(){
       try { const d = await anix.random(); const r = d.release || d.content; if (r && r.id){ location.hash = "#/release/" + r.id; return; } } catch(e){}
       if (gs.length) location.hash = "#/release/" + gs[Math.floor(Math.random() * gs.length)].key;
     };
+    // дополнительные подборки (вайб, под время, вдвоём) — extras.js
+    if (typeof homeExtras === "function") homeExtras();
   } catch(e){ if (location.hash === here) fail(e); }
 }
 
