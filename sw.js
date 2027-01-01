@@ -1,11 +1,15 @@
 /* anifreex — service worker: офлайн-оболочка приложения */
-const CACHE = "anifreex-v56";
+const CACHE = "anifreex-v57";
 const IMG = "anifreex-img-v1", IMG_MAX = 200;
 const ASSETS = ["./", "./index.html", "./style.css", "./storage.js", "./api.js", "./player.js", "./ui.js", "./settings.js", "./sync.js", "./extras.js", "./app.js", "./manifest.webmanifest",
-  "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
+  "./icon-192.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS).catch(() => {})).then(() => self.skipWaiting()));
+  // Кэшируем каждый файл по отдельности: если одного файла нет, остальные всё
+  // равно попадут в офлайн-кэш (addAll в этом случае отменяет весь набор).
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {}))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {

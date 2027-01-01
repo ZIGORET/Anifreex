@@ -23,8 +23,16 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")){
 
 // ---------------------------------- навигация -----------------------------
 const navA = ([k, h, n]) => `<a href="${h}" data-n="${k}" aria-label="${n}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg><span>${n}</span></a>`;
-$("#bnav").innerHTML = `<div class="pill">${[["home", "#/", "Главная"], ["catalog", "#/catalog", "Каталог"], ["list", "#/list", "Списки"], ["seen", "#/seen", "Недавнее"]].map(navA).join("")}</div>` + navA(["search", "#/search", "Поиск"]);
+const NAV = [["home", "#/", "Главная"], ["catalog", "#/catalog", "Каталог"], ["list", "#/list", "Списки"], ["seen", "#/seen", "Недавнее"]];
+$("#bnav").innerHTML = `<div class="pill">${NAV.map(navA).join("")}</div>` + navA(["search", "#/search", "Поиск"]);
+// верхняя навигация ПК-режима: разделы текстом с иконками
+const PNAV = [["home", "#/", "Главная"], ["catalog", "#/catalog", "Каталог"], ["list", "#/list", "Закладки"], ["seen", "#/seen", "История"]];
+const hnavEl = $("#hnav");
+if (hnavEl) hnavEl.innerHTML = PNAV.map(navA).join("");
 document.querySelectorAll("[data-ic]").forEach(el => el.innerHTML = svg(el.dataset.ic, 20));
+// поиск в шапке (используется в ПК-режиме)
+const hsearch = $("#hsearch");
+if (hsearch) hsearch.onsubmit = e => { e.preventDefault(); const v = ($("#hq").value || "").trim(); location.hash = v ? "#/search/" + encodeURIComponent(v) : "#/search"; };
 
 let barOff = false;
 function bar(show){
@@ -58,7 +66,8 @@ function route(){
   const h = location.hash || "#/";
   const rm = h.match(/^#\/release\/(.+)$/), sm = h.match(/^#\/search(?:\/(.*))?$/), lm = h.match(/^#\/list\/?(\w*)$/), cm = h.startsWith("#/catalog"), hm = h.startsWith("#/seen");
   const page = rm ? "" : sm ? "search" : lm ? "list" : h === "#/profile" ? "profile" : h === "#/settings" ? "settings" : cm ? "catalog" : hm ? "seen" : "home";
-  document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.n === page));
+  document.querySelectorAll("#bnav a, #hnav a").forEach(a => a.classList.toggle("on", a.dataset.n === page));
+  document.documentElement.dataset.page = page || "release";
   document.title = APP_NAME + " — аниме онлайн";
   document.documentElement.classList.toggle("pg-settings", page === "settings");
   // сброс живого поиска в шапке: поиск() переустановит обработчик на своей странице

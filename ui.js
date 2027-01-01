@@ -57,11 +57,18 @@ async function pool(sorts){
 const bmeta = o => { const p = []; if (o.rating) p.push("★ " + (+o.rating).toFixed(1)); if (o.year) p.push(o.year); if (o.kind) p.push(esc(o.kind)); if (o.eps) p.push(o.eps + " эп."); return p.join(" · "); };
 const bcard = (o, c) => `<a class="bc ${c}" href="#/release/${esc(o.key)}">${posterImg(o.posterUrl, "bp")}<div class="bo"><b>${esc(o.title)}</b><span>${bmeta(o)}</span></div></a>`;
 
-// Блок мозаики из 5 клеток, целиком заполняющий 3-колоночную сетку: большая b-a
-// (2×2) рядом с двумя квадратами b-b, затем широкая b-c и квадрат b-b. Порядок и
-// расположение размеров каждый раз случайны, поэтому мозаика выглядит по-разному,
-// но «дыр» не образуется. Клетки-квадраты (b-b) можно заменить слепой рекомендацией.
+// Сколько колонок у мозаики в текущем режиме: телефон/портрет — 3, альбомная
+// планшетная — 4, ПК — 5. Значение совпадает с CSS (.bento), поэтому паттерн
+// всегда замощает сетку без «дыр».
+const bentoCols = () => { const l = document.documentElement.dataset.lay; return l === "pc" ? 5 : l === "twide" ? 4 : 3; };
+// Блок мозаики, целиком заполняющий сетку (большая карточка b-a 2×2, широкие b-c
+// 2×1 и квадраты b-b 1×1): для 3 колонок 5 клеток, для 4 — 4, для 5 — 5.
 function bentoBlock(){
+  const c = bentoCols();
+  // Порядок подобран так, чтобы блок полностью замостил сетку без «дыр»:
+  // 4 колонки — 2 ряда по 4 (2×2 + 2×1 + 1×1 + 1×1), 5 колонок — 2 ряда по 5.
+  if (c === 4) return ["b-a", "b-c", "b-b", "b-b"];
+  if (c === 5) return ["b-a", "b-c", "b-b", "b-c", "b-b"];
   const big  = () => Math.random() < 0.5 ? ["b-a", "b-b", "b-b"] : ["b-b", "b-a", "b-b"];
   const wide = () => Math.random() < 0.5 ? ["b-c", "b-b"] : ["b-b", "b-c"];
   return Math.random() < 0.5 ? [...big(), ...wide()] : [...wide(), ...big()];
@@ -73,8 +80,10 @@ async function homeUpdated(here){
   // большой пул из топа и новинок: на каждую загрузку главной берём из него свою
   // случайную выборку, поэтому подборка полностью обновляется при перезагрузке.
   const all = dedupe([...top, ...nw]).slice(0, 50);
-  // 5 клеток в блоке; один блок при малом пуле, иначе два (10 карточек)
-  const blocks = all.length >= 10 ? 2 : all.length >= 5 ? 1 : 0;
+  // 5 клеток в блоке; один блок при малом пуле, иначе (только в 3-колоночной
+  // сетке) два — так мозаика на планшете и ПК остаётся невысокой.
+  const bc = bentoCols(), per = 5;
+  const blocks = all.length >= per * 2 && bc === 3 ? 2 : all.length >= (bc === 4 ? 4 : 5) ? 1 : 0;
   if (location.hash !== here) return;
   if (!blocks){ app.innerHTML = '<div class="msg">Ничего не найдено.</div>'; return; }
   const CLS = Array.from({ length: blocks }, () => bentoBlock()).flat();
@@ -170,6 +179,8 @@ async function catalog(){
     const gLink = g => catHash({...f, genre: g, page: 0});
     const kLink = k => catHash({...f, kind: k, page: 0});
     app.innerHTML = `<h2 style="margin-top:0">Каталог</h2>
+      <div class="cat">
+      <aside class="catf">
       <div class="pills">${KINDS.map(([k, n]) => `<a class="${k === f.kind ? "on" : ""}" href="${kLink(k)}">${n}</a>`).join("")}</div>
       <div class="chips">${GENRES.map(g => `<a class="chip${g === f.genre ? " on" : ""}" href="${gLink(g)}">${esc(g)}</a>`).join("")}</div>
       <div class="filters">
@@ -177,11 +188,15 @@ async function catalog(){
         <label>Статус<select id="fstatus">${STATUSES.map(([v, n]) => `<option value="${v}"${v === f.status ? " selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>Сортировка<select id="fsort">${SORTS.map(([v, n]) => `<option value="${v}"${v === f.sort ? " selected" : ""}>${n}</option>`).join("")}</select></label>
         <label class="grow">Студия<input id="fstudio" type="search" placeholder="напр. Madhouse" value="${esc(f.studio)}"></label>
-      </div>`
-      + (gs.length ? grid(gs) : '<div class="msg">Ничего не найдено. Попробуйте убрать часть фильтров.</div>')
-      + `<div class="chips" style="margin-top:16px">
+      </div>
+      </aside>
+      <div class="catg">
+      ${gs.length ? grid(gs) : '<div class="msg">Ничего не найдено. Попробуйте убрать часть фильтров.</div>'}
+      <div class="chips" style="margin-top:16px">
         ${f.page > 0 ? `<button class="chip" id="cprev">${svg("chevron-left", 16)} Назад</button>` : ""}
-        ${gs.length >= 20 ? `<button class="chip" id="cnext">Дальше ${svg("chevron-right", 16)}</button>` : ""}</div>`;
+        ${gs.length >= 20 ? `<button class="chip" id="cnext">Дальше ${svg("chevron-right", 16)}</button>` : ""}</div>
+      </div>
+      </div>`;
     const go = patch => { location.hash = catHash({...f, page: 0, ...patch}); };
     $("#fyear").onchange = e => go({year: e.target.value});
     $("#fstatus").onchange = e => go({status: e.target.value});

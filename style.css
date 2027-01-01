@@ -334,40 +334,6 @@ html.ny header::after{bottom:-13px;height:16px;background:radial-gradient(circle
 .tabs .pill,.tabs>a{position:relative;overflow:visible!important}
 #cont{overflow:visible!important}
 .drift{position:absolute;left:-1px;top:-12px;pointer-events:none;max-width:none}
-/* --- Режим ПК: меню слева, просторный контент (класс html.pc, настройка «Режим ПК») --- */
-html.pc{--sidew:236px}
-html.pc body{padding-left:var(--sidew)}
-html.pc header{padding:14px 30px}
-html.pc main{max-width:1240px;padding:24px 32px 56px}
-/* нижняя панель превращается в вертикальный сайдбар слева */
-html.pc .tabs{top:0;left:0;right:auto;bottom:0;transform:none;width:var(--sidew);height:auto;
-  flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;
-  padding:18px 14px;border-radius:0;border:0;border-right:1px solid var(--line);
-  background:color-mix(in srgb,var(--bg) 92%,transparent);box-shadow:none}
-html.pc .tabs .pill{display:contents}
-html.pc .tabs a,html.pc .tabs>a{flex:0 0 auto;width:100%;height:auto;padding:13px 16px;border-radius:14px;
-  flex-direction:row;justify-content:flex-start;gap:13px;font-size:14px;
-  background:none!important;box-shadow:none!important;border:0}
-html.pc .tabs a span,html.pc .tabs>a span{display:inline!important}
-html.pc .tabs a.on{flex:0 0 auto;background:color-mix(in srgb,var(--acc) 20%,transparent)!important;color:var(--text)}
-html.pc .tabs a:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
-html.pc .tabs .drift{display:none}
-/* плашка «продолжить просмотр» и тосты — по центру контентной области */
-html.pc #cont{left:calc(50% + var(--sidew) / 2);bottom:24px}
-html.pc #toast{left:calc(50% + var(--sidew) / 2);bottom:32px}
-html.pc .hero{min-height:300px}
-html.pc .grid{gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
-html.pc .info img{width:150px}
-/* плеер: описание и постер вертикально, читабельно */
-html.pc .watch>.info{flex-direction:column;gap:14px}
-html.pc .watch>.info img{width:150px}
-@media(min-width:1440px){ html.pc main{max-width:1320px} }
-/* ПК включён вручную на узком экране — сворачиваем сайдбар до иконок */
-@media(max-width:700px){
-  html.pc{--sidew:72px}
-  html.pc .tabs{padding:16px 8px}
-  html.pc .tabs a span,html.pc .tabs>a span{display:none!important}
-}
 /* карточка релиза: моя оценка и заметка; список: поиск и случайное */
 .mine,.ltools{display:flex;gap:8px;margin:10px 0}
 .mine input,.ltools input{flex:1;min-width:0}
@@ -398,7 +364,6 @@ html.pc .watch>.info img{width:150px}
 .aprog{display:block;height:5px;border-radius:4px;background:color-mix(in srgb,var(--text) 14%,transparent);margin-top:7px;overflow:hidden}
 .aprog i{display:block;height:100%;background:var(--c);border-radius:4px;transition:width .3s}
 .acnt{float:right;font-size:13px;font-weight:600;color:var(--acc)}
-html.pc .achg{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .pt{min-width:0;font-size:13px;display:grid;gap:5px;align-content:start}
 .pt>div{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--card)}
 .pt img{width:100%;height:100%;object-fit:cover}
@@ -408,7 +373,6 @@ html.pc .achg{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .grid.pgrid .card{flex-direction:column;gap:6px;padding:0;background:none;border:0;box-shadow:none;min-width:0}
 .grid.pgrid .card .p{flex:none;width:100%;height:auto;aspect-ratio:2/3}
 .grid.pgrid .card .t{font-size:13px}.grid.pgrid .card .t~*{display:none}
-html.pc .grid.pgrid,html.pc .pgal{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 /* --- темы Neubrutalism --- */
 html[data-brut]{--bk:#111;--text:#111;--dim:#3d3d3d;--line:#111}
 html[data-brut="yellow"]{--bg:#ffe66d;--card:#fffdf2;--acc:#ff5c8a!important}
@@ -743,3 +707,142 @@ body.design-updated .bento .blind small{font-size:10.5px;opacity:.9;text-align:c
 .pui-setrow:hover{background:#ffffff1a}
 .pui-setrow[hidden]{display:none}
 .pui-setrow b{color:#cfd2e6;font-weight:600;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===================== адаптив: планшет и ПК (data-lay) ===================== */
+/* Единый источник — атрибут data-lay на <html>: phone | tport | twide | pc.
+   В режиме «Авто» он вычисляется из ширины окна (layoutLay в storage.js), а в
+   принудительных режимах («Телефон»/«Планшет»/«ПК») задаётся настройкой. Поэтому
+   одни и те же селекторы обслуживают и Авто, и принудительный выбор — дублировать
+   CSS дважды не нужно. Принудительный «Телефон» опознаётся по data-layout=phone
+   (иначе правило задело бы обычные телефоны 641–767px, которые должны остаться
+   как есть). Мобильная вёрстка (data-lay=phone) ниже не переопределяется. */
+
+/* --- поиск в шапке: по умолчанию скрыт, показывается только в ПК-режиме --- */
+.hsearch{display:none;align-items:center}
+.hsearch input{width:100%;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+
+/* --- верхняя навигация ПК: скрыта, показывается в ПК-режиме --- */
+.hnav{display:none;align-items:center;gap:2px;margin-left:10px}
+.hnav a{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;color:var(--dim);font-weight:600;font-size:14px;white-space:nowrap;transition:background .15s,color .15s}
+.hnav a:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
+.hnav a.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+
+/* ============ ПЛАНШЕТ: контейнер, шапка, нижняя панель, сетки ============ */
+html[data-lay=tport] header,
+html[data-lay=twide] header{padding-left:max(24px,calc((100% - 1100px)/2));padding-right:max(24px,calc((100% - 1100px)/2))}
+html[data-lay=tport] main{max-width:1100px;padding:20px 24px 140px}
+html[data-lay=twide] main{max-width:1100px;padding:20px 28px 140px}
+html[data-lay=tport] #ny,html[data-lay=twide] #ny{max-width:1100px}
+/* нижняя островная панель — компактная капсула по центру (кружок поиска рядом) */
+html[data-lay=tport] .tabs,
+html[data-lay=twide] .tabs{width:min(480px,calc(100% - 40px))}
+/* пилюля «Продолжить просмотр» — ограничена и по центру */
+html[data-lay=tport] #cont,html[data-lay=twide] #cont{width:min(460px,calc(100% - 32px))}
+
+/* сетки карточек: портрет — 3 колонки, альбомная — 4 */
+html[data-lay=tport] .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+html[data-lay=twide] .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+html[data-lay=twide] .grid.pgrid,html[data-lay=twide] .pgal{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* всплывающие панели и шторки снизу — центрированные окна ~560px */
+html[data-lay=tport] #quick,html[data-lay=twide] #quick,html[data-lay=pc] #quick{align-items:center}
+html[data-lay=tport] .qs,html[data-lay=twide] .qs,html[data-lay=pc] .qs{width:min(560px,100%);border-radius:22px;max-height:84vh;overflow:auto}
+html[data-lay=tport] .sheet,html[data-lay=twide] .sheet,html[data-lay=pc] .sheet,
+html[data-lay=tport] .epanel.ovl,html[data-lay=twide] .epanel.ovl,html[data-lay=pc] .epanel.ovl{
+  left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 24px));bottom:12px;border-radius:18px}
+html[data-lay=tport] .pbar.ovl .pmenu,html[data-lay=twide] .pbar.ovl .pmenu,html[data-lay=pc] .pbar.ovl .pmenu{
+  left:50%;right:auto;transform:translateX(-50%);bottom:12px;width:min(560px,calc(100% - 24px));border-radius:16px}
+html[data-lay=tport] .pui-set,html[data-lay=twide] .pui-set,html[data-lay=pc] .pui-set{
+  right:auto;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(420px,calc(100% - 24px));max-height:80%;border-radius:18px;box-shadow:0 24px 70px #0009}
+
+/* страница тайтла: две колонки */
+html[data-lay=tport] .watch{grid-template-columns:minmax(0,1fr) 280px;gap:16px}
+html[data-lay=twide] .watch{grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+
+/* плеер: видео по центру с сохранением пропорций, кнопки крупнее, отступы внутри кадра */
+html[data-lay=tport] .pui-c,html[data-lay=twide] .pui-c,html[data-lay=pc] .pui-c{width:60px;height:60px}
+html[data-lay=tport] .pui-c.big,html[data-lay=twide] .pui-c.big,html[data-lay=pc] .pui-c.big{width:84px;height:84px}
+html[data-lay=tport] .pui-bot,html[data-lay=twide] .pui-bot,html[data-lay=pc] .pui-bot{padding-left:24px;padding-right:24px}
+html[data-lay=tport] .pui-pills,html[data-lay=twide] .pui-pills,html[data-lay=pc] .pui-pills{max-width:48%}
+
+/* каталог: чипы компактнее */
+html[data-lay=tport] .cat .chip,html[data-lay=twide] .cat .chip,html[data-lay=pc] .cat .chip{padding:5px 11px;font-size:12.5px}
+/* портрет: год/статус/сортировка/студия — в один ряд из четырёх полей */
+html[data-lay=tport] .cat .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+html[data-lay=tport] .cat .filters label{font-size:10px;min-width:0}
+html[data-lay=tport] .cat .filters select,html[data-lay=tport] .cat .filters input{width:100%;min-width:0;padding:8px 10px;font-size:13px}
+html[data-lay=tport] .cat .filters .grow{min-width:0}
+/* альбомная: фильтры боковой колонкой ~260px слева, карточки справа */
+html[data-lay=twide] .cat{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+html[data-lay=twide] .cat .catf{position:sticky;top:84px}
+html[data-lay=twide] .cat .filters{display:grid;grid-template-columns:1fr;gap:10px}
+html[data-lay=twide] .cat .pills{flex-wrap:wrap}
+
+/* настройки: в портрете — узкая колонка по центру, в альбомной — две колонки */
+html[data-lay=tport] .sm,html[data-lay=tport] .sm2{max-width:640px;margin-left:auto;margin-right:auto}
+html[data-lay=twide] .sm,html[data-lay=pc] .sm{max-width:none}
+html[data-lay=twide] .sm2,html[data-lay=pc] .sm2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+html[data-lay=twide] .sgroup,html[data-lay=pc] .sgroup{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:0;overflow:visible}
+html[data-lay=twide] .sgroup .sitem,html[data-lay=pc] .sgroup .sitem{background:var(--card);border:1px solid var(--line);border-radius:16px}
+html[data-lay=twide] .sgroup .sitem+.sitem,html[data-lay=pc] .sgroup .sitem+.sitem{border-top:1px solid var(--line)}
+
+/* мозаика «Подборка дня»: 4 колонки в альбомной, ограниченная высота */
+html[data-lay=twide] body.design-updated .bento{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,160px)}
+
+/* ============ ПК: контейнер, верхняя навигация, сетки ============ */
+html[data-lay=pc] header{padding:12px max(32px,calc((100% - 1400px)/2));gap:16px;flex-wrap:wrap;row-gap:8px}
+html[data-lay=pc] .hnav{display:flex;flex-wrap:wrap}
+html[data-lay=pc] .hsearch{display:flex;margin-left:auto;flex:1 1 260px;max-width:340px}
+html[data-lay=pc] #th{margin-left:0!important}
+/* нижняя капсула заменена верхней панелью — не дублируется */
+html[data-lay=pc] .tabs{display:none!important}
+html[data-lay=pc] main{max-width:1400px;padding:24px 32px 90px}
+html[data-lay=pc] #ny{max-width:1400px}
+html[data-lay=pc] .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+html[data-lay=pc][data-page=home] .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-lay=pc] .grid.pgrid,html[data-lay=pc] .pgal{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+html[data-lay=pc] .watch{grid-template-columns:minmax(0,1fr) 380px;gap:24px}
+html[data-lay=pc] .stage{max-width:1100px;margin:0 auto}
+/* пилюля «Продолжить» — компактной карточкой справа внизу, а не по центру */
+html[data-lay=pc] #cont{left:auto;right:24px;transform:none;bottom:24px;width:min(360px,calc(100% - 48px))}
+html[data-lay=pc] .cat{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+html[data-lay=pc] .cat .catf{position:sticky;top:84px}
+html[data-lay=pc] .cat .filters{display:grid;grid-template-columns:1fr;gap:10px}
+html[data-lay=pc] .cat .pills{flex-wrap:wrap}
+html[data-lay=pc] body.design-updated .bento{grid-template-columns:repeat(5,1fr);grid-auto-rows:minmax(0,170px)}
+/* hover-состояния: лёгкий подъём карточки, подсветка, курсор */
+html[data-lay=pc] .card{cursor:pointer;transition:transform .18s,box-shadow .18s}
+html[data-lay=pc] .card:hover{transform:translateY(-4px);box-shadow:0 18px 38px #0005}
+html[data-lay=pc] .btn,html[data-lay=pc] .chip,html[data-lay=pc] .sitem,html[data-lay=pc] .anxtile{cursor:pointer}
+html[data-lay=pc] .btn:hover,html[data-lay=pc] .chip:hover{filter:brightness(1.06)}
+/* принудительный «ПК» на узком экране: ужимаем верхнюю панель, чтобы не было
+   горизонтальной прокрутки (подписи разделов прячем, поиск сужаем) */
+@media(max-width:1100px){
+  html[data-lay=pc] .hnav a span{display:none}
+  html[data-lay=pc] .hnav a{padding:9px}
+  html[data-lay=pc] .hsearch{flex:1 1 120px;max-width:none}
+}
+@media(max-width:760px){
+  html[data-lay=pc] header{padding-left:14px;padding-right:14px;gap:10px}
+  html[data-lay=pc] main{padding:16px 14px 80px}
+  html[data-lay=pc] .cat,html[data-lay=pc] .cat .filters{grid-template-columns:1fr}
+  html[data-lay=pc] .cat .catf{position:static}
+  html[data-lay=pc] body.design-updated .bento{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ============ принудительный «Телефон»: колонка ~430px по центру ============ */
+html[data-layout=phone] header,
+html[data-layout=phone] main,
+html[data-layout=phone] #ny{max-width:430px;margin-left:auto;margin-right:auto}
+html[data-layout=phone] .tabs,
+html[data-layout=phone] #cont{width:min(430px,calc(100% - 24px))}
+
+/* ============ принудительный «Планшет» на узком экране: ужимаем, не ломаем ============ */
+@media(max-width:600px){
+  html[data-lay=tport] header,html[data-lay=twide] header{padding-left:14px;padding-right:14px}
+  html[data-lay=tport] main,html[data-lay=twide] main{padding-left:14px;padding-right:14px}
+  html[data-lay=tport] .grid,html[data-lay=twide] .grid{gap:10px}
+  html[data-lay=tport] .card .p,html[data-lay=twide] .card .p{flex:0 0 84px}
+  html[data-lay=tport] .tabs,html[data-lay=twide] .tabs{width:min(440px,calc(100% - 20px))}
+  html[data-lay=tport] .watch,html[data-lay=twide] .watch{grid-template-columns:minmax(0,1fr)}
+}

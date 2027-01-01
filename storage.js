@@ -1,7 +1,10 @@
 "use strict";
 
 /* ===================== Блок 1 ===================== */
-try{var _s=JSON.parse(localStorage.getItem("hk:set"))||{};document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("hk:theme"))||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(_s.dens)document.documentElement.dataset.dens=_s.dens;if(_s.glass===false)document.documentElement.dataset.glass="off"}catch(e){}
+try{var _s=JSON.parse(localStorage.getItem("hk:set"))||{};document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("hk:theme"))||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");if(_s.dens)document.documentElement.dataset.dens=_s.dens;if(_s.glass===false)document.documentElement.dataset.glass="off";
+/* режим отображения: ставим data-layout/data-lay ещё до отрисовки, чтобы не было
+   вспышки чужой вёрстки (mobile-first, планшет и ПК — по ширине). */
+(function(){var L=_s.layout||"auto",w=window.innerWidth||document.documentElement.clientWidth||375;var lay=L==="phone"?"phone":L==="pc"?"pc":L==="tablet"?(w>=1024?"twide":"tport"):(w<768?"phone":w<1024?"tport":w<1280?"twide":"pc");var r=document.documentElement;r.dataset.layout=L;r.dataset.lay=lay})()}catch(e){}
 
 /* ===================== Блок 2 ===================== */
 
@@ -129,7 +132,7 @@ function toast(t, ic){ if (S.toasts === "0") return; const e = $("#toast"); e.in
 // Поле в настройках можно очистить: тогда пойдёт публичная цепочка прокси, а при
 // её неудаче — авто-откат на резервный плеер.
 const DEFAULT_PROXY = "https://anifreex.igorkorobko88.workers.dev";
-const S = {name:"Аниме-фан", avatar:"fox", avatarImg:"", q:"720p", accent:"", dens:"", design:"classic", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:DEFAULT_PROXY, rate:"1", skip:"btn", ...(store.get("hk:set") || {})};
+const S = {name:"Аниме-фан", avatar:"fox", avatarImg:"", q:"720p", accent:"", dens:"", design:"classic", layout:"auto", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:DEFAULT_PROXY, rate:"1", skip:"btn", ...(store.get("hk:set") || {})};
 const saveS = () => store.set("hk:set", S);
 const avatarHTML = cls => `<div class="${cls}">${S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : svg(avName(S.avatar))}</div>`;
 const THEMES = ["dark", "light", "amoled"];
@@ -166,14 +169,31 @@ function designApply(){
   const h = new Date().getHours();
   document.body.dataset.daypart = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "day" : h >= 17 && h < 22 ? "evening" : "night";
 }
-// режим ПК: авто (по ширине и типу указателя), принудительно вкл или выкл
-function pcApply(){
-  const wide = matchMedia("(min-width:1025px) and (hover:hover) and (pointer:fine)");
-  document.documentElement.classList.toggle("pc", S.pc === "1" || (S.pc !== "0" && wide.matches));
-  if (!pcApply.on){ pcApply.on = true; wide.addEventListener("change", pcApply); }
+// Режим отображения: data-layout — выбор пользователя (auto|phone|tablet|pc),
+// а data-lay — фактический режим вёрстки (phone|tport|twide|pc). Авто: <768px —
+// телефон, 768–1023px — планшет портрет, 1024–1279px — планшет альбомная,
+// ≥1280px — ПК. Принудительный «Планшет» включается на любом экране (twide при
+// ширине ≥1024px, иначе tport), «Телефон» и «ПК» — всегда соответственно.
+function layoutLay(){
+  const L = S.layout || "auto";
+  const w = window.innerWidth || document.documentElement.clientWidth || 375;
+  if (L === "phone") return "phone";
+  if (L === "pc") return "pc";
+  if (L === "tablet") return w >= 1024 ? "twide" : "tport";
+  return w < 768 ? "phone" : w < 1024 ? "tport" : w < 1280 ? "twide" : "pc";
+}
+function layoutApply(){
+  const r = document.documentElement;
+  r.dataset.layout = S.layout || "auto";
+  r.dataset.lay = layoutLay();
+  if (!layoutApply.on){
+    layoutApply.on = true;
+    let raf = 0;
+    addEventListener("resize", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; r.dataset.lay = layoutLay(); }); });
+  }
 }
 $("#th").onclick = () => { const cur = document.documentElement.dataset.theme || "dark"; setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]); };
-setTheme(store.get("hk:theme") || "auto"); setAccent(S.accent); setDens(S.dens); setGlass(S.glass !== false); brutApply(); pcApply(); designApply();
+setTheme(store.get("hk:theme") || "auto"); setAccent(S.accent); setDens(S.dens); setGlass(S.glass !== false); brutApply(); layoutApply(); designApply();
 
 let _dbT = 0;
 const persistDb = () => { clearTimeout(_dbT); _dbT = setTimeout(() => { store.set("hk:db", db); achSync(); }, 250); };

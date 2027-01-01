@@ -17,12 +17,29 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<script>
+/* Режим отображения применяется до отрисовки страницы, чтобы не было вспышки
+   чужой вёрстки. data-layout — выбор пользователя (auto|phone|tablet|pc),
+   data-lay — фактический режим (phone|tport|twide|pc). Авто: <768 — телефон,
+   768–1023 — планшет портрет, 1024–1279 — планшет альбомная, ≥1280 — ПК. */
+try{
+  var _s = JSON.parse(localStorage.getItem("hk:set")) || {};
+  var L = _s.layout || "auto";
+  var w = window.innerWidth || document.documentElement.clientWidth || 375;
+  var lay = L === "phone" ? "phone" : L === "pc" ? "pc"
+    : L === "tablet" ? (w >= 1024 ? "twide" : "tport")
+    : (w < 768 ? "phone" : w < 1024 ? "tport" : w < 1280 ? "twide" : "pc");
+  document.documentElement.dataset.layout = L;
+  document.documentElement.dataset.lay = lay;
+}catch(e){}
+</script>
 <link rel="stylesheet" href="style.css">
 
 </head>
 <body>
 <header>
   <a class="logo" href="#/"><i></i><span id="nm"></span></a>
+  <nav class="hnav" id="hnav" aria-label="Разделы"></nav>
   <form class="hsearch" id="hsearch" role="search"><input id="hq" type="search" placeholder="Поиск аниме…" autocomplete="off" enterkeyhint="search" aria-label="Поиск"></form>
   <button class="ib" id="th" style="margin-left:auto" aria-label="Сменить тему"></button>
   <a class="ib" href="#/settings" aria-label="Настройки" data-ic="settings"></a><a class="ib" id="ava" href="#/profile" aria-label="Профиль"></a>

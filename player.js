@@ -1078,8 +1078,27 @@ async function release(key){
   const onPageHide = () => saveResume(true);
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", onPageHide);
+  // Горячие клавиши ПК-режима (в телефонном и планшетном режимах не активны, чтобы
+  // не мешать): пробел — пауза, ←/→ — ±10 с, ↑/↓ — громкость, F — полный экран,
+  // M — без звука. Учитывают настройку «Горячие клавиши» и не срабатывают в полях.
+  const isPc = () => document.documentElement.dataset.lay === "pc";
+  const onKey = e => {
+    if (!isPc() || S.keys === "0") return;
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = vd.currentTime || curTime || 0;
+    if (e.key === " " || e.key === "Spacebar"){ e.preventDefault(); togglePlay(); }
+    else if (e.key === "ArrowRight"){ e.preventDefault(); seekTo(t + 10); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); seekTo(t - 10); }
+    else if (e.key === "ArrowUp"){ e.preventDefault(); vd.muted = false; vd.volume = Math.min(1, (vd.volume || 0) + 0.1); }
+    else if (e.key === "ArrowDown"){ e.preventDefault(); vd.volume = Math.max(0, (vd.volume || 0) - 0.1); if (!vd.volume) vd.muted = true; }
+    else if (e.key === "f" || e.key === "F" || e.key === "а" || e.key === "А"){ e.preventDefault(); fullscreen(stageEl); }
+    else if (e.key === "m" || e.key === "M" || e.key === "ь" || e.key === "Ь"){ e.preventDefault(); vd.muted = !vd.muted; }
+  };
+  addEventListener("keydown", onKey);
+
   cleanup = () => {
     window.removeEventListener("message", onMsg);
+    window.removeEventListener("keydown", onKey);
     document.removeEventListener("visibilitychange", onHide);
     document.removeEventListener("pointerdown", onDocDown);
     window.removeEventListener("pagehide", onPageHide);
