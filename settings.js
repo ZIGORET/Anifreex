@@ -97,7 +97,7 @@ const OPTS = [
 ];
 const optv = k => S[k] || OPTS.find(o => o[1] === k)[2][0][0];
 const SECT = {
-  look: ["Внешний вид", "palette", "#a86fe0", "Тема, цвет, стиль и масштаб", ["Тема", "Плотность", "Neubrutalism", "Стеклянный вид", "Цвет", "Режим ПК", "Масштаб интерфейса", "Углы", "Анимации", "Новогоднее оформление", "Снегопад"]],
+  look: ["Внешний вид", "palette", "#a86fe0", "Дизайн, тема, цвет, стиль и масштаб", ["Дизайн", "Тема", "Плотность", "Neubrutalism", "Стеклянный вид", "Цвет", "Режим ПК", "Масштаб интерфейса", "Углы", "Анимации", "Новогоднее оформление", "Снегопад"]],
   cards: ["Карточки и списки", "layers", "#3b8def", "Вид, колонки и что показывать", ["Списки релизов", "Колонки в сетке", "Вкладка по умолчанию", "Постеры", "Описания в карточках", "Мои оценки", "Полоска прогресса", "Скрывать просмотренные", "Кнопка «Случайное»"]],
   play: ["Воспроизведение", "play-fill", "#2fb877", "Свой плеер, качество, озвучка и автоплей", ["Свой плеер", "Посредник", "Скорость", "Качество", "Озвучка", "Автоплей серий", "Пропуск опенинга", "Прогресс-бар", "Сезоны и похожее", "Не гасить экран"]],
   app: ["Приложение", "settings", "#e89a1e", "Запуск, навигация и уведомления", ["Стартовая страница", "Плашка «Продолжить»", "Кнопка «Наверх»", "Горячие клавиши", "Всплывающие сообщения", "Проверка новых серий"]],
@@ -172,7 +172,8 @@ function settingsAll(){
   <div class="panel">${row("Имя", `<input class="inp" id="nm2" value="${esc(S.name)}" maxlength="24" aria-label="Имя">`)}
     ${row("Аватар", `${avatarHTML("avpre")}<button class="btn" id="avup">Загрузить фото</button>${S.avatarImg ? '<button class="btn" id="avrm">Убрать фото</button>' : ""}`)}
     ${row("Или значок", seg("avatar", AVATARS.map(a => [a, svg(a, 24)]), S.avatar), true)}</div>
-  <div class="panel">${row("Тема", pick("theme", [["auto", "Авто"], ["dark", "Тёмная"], ["light", "Светлая"], ["amoled", "AMOLED"]], th))}
+  <div class="panel">${row("Дизайн", pick("design", [["classic", "Классическая"], ["updated", "Обновлённая"]], S.design === "updated" ? "updated" : "classic"))}
+    ${row("Тема", pick("theme", [["auto", "Авто"], ["dark", "Тёмная"], ["light", "Светлая"], ["amoled", "AMOLED"]], th))}
     ${row("Плотность", pick("dens", [["", "Обычная"], ["2", "Крупно"], ["4", "Мелко"]], S.dens || ""))}
     ${row("Списки релизов", pick("lview", [["grid", "Сеткой"], ["list", "Списком"]], S.lview || "grid"))}
     ${row("Вкладка по умолчанию", pick("deftab", [["all", "Все"], ["fav", "Избранное"], ...Object.entries(ST)], S.deftab || "all"))}
@@ -224,6 +225,7 @@ function settingsAll(){
   };
   function setOpt(n, v){
     if (n === "theme") setTheme(v);
+    else if (n === "design") { S.design = v; designApply(); }
     else if (n === "accent") { S.accent = v; setAccent(v); }
     else if (n === "dens") { S.dens = v; setDens(v); }
     else if (n === "brut") { S.brut = v; brutApply(); }
@@ -259,7 +261,7 @@ function settingsAll(){
   const e2 = $("#exp2"); if (e2) e2.onclick = () => $("#exp").click();
   $("#imp").onclick = () => $("#file").click();
   $("#file").onchange = async e => {
-    try { const j = JSON.parse(await e.target.files[0].text()); db = j.db || {}; Object.assign(S, j.S || {}); store.set("hk:db", db); saveS(); setAccent(S.accent); setDens(S.dens); setTheme(store.get("hk:theme") || "auto"); pcApply(); toast("Данные загружены"); achSync(); settings(); }
+    try { const j = JSON.parse(await e.target.files[0].text()); db = j.db || {}; Object.assign(S, j.S || {}); store.set("hk:db", db); saveS(); setAccent(S.accent); setDens(S.dens); setTheme(store.get("hk:theme") || "auto"); pcApply(); designApply(); toast("Данные загружены"); achSync(); settings(); }
     catch(x){ toast("Не удалось прочитать файл"); }
   };
   $("#clr").onclick = () => { if (confirm("Удалить все списки и историю?")) { db = {}; store.set("hk:db", db); store.set("hk:hist", []); toast("Всё очищено"); } };

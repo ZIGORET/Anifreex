@@ -30,6 +30,21 @@ let barOff = false;
 function bar(show){
   const d = Object.values(db).filter(x => x.status === "watching" && x.ep != null).sort((a, b) => b.ts - a.ts)[0], e = $("#cont");
   e.hidden = !show || barOff || !d; if (e.hidden) return;
+  // Дизайн «Обновлённая»: компактная полоса — маленький кадр, название, серия и
+  // остаток времени, полоса прогресса и круглая кнопка play справа. Продолжает с
+  // того же места. Данные — только реальные: позиция из hk:res; если её нет,
+  // строку времени и полосу не показываем.
+  if (S.design === "updated"){
+    const pos = d.pos != null ? d.pos : d.ep + 1;
+    const r = (store.get("hk:res") || {})[d.key + "|" + pos] || null;
+    const t = r ? (+r.t || 0) : 0, tot = r ? (+r.d || 0) : 0;
+    const pct = tot ? Math.min(100, Math.round(t / tot * 100)) : 0;
+    const left = tot && tot > t ? Math.max(1, Math.round((tot - t) / 60)) : 0;
+    e.innerHTML = `<i style="background-image:url('${esc(d.posterUrl)}')"></i><div><b>${esc(d.title)}</b><span class="cs">Серия ${pos}${left ? " · осталось ~" + left + " мин" : ""}</span>${pct ? `<span class="cbar"><i style="width:${pct}%"></i></span>` : ""}</div><a class="cplay" href="#/release/${esc(d.key)}" aria-label="Смотреть">${svg("play-fill", 20)}</a><button aria-label="Скрыть">${svg("close", 18)}</button>`;
+    e.onclick = ev => { if (ev.target.closest("button")) return; location.hash = "#/release/" + d.key; };
+    e.querySelector("button").onclick = () => { barOff = true; e.hidden = true; };
+    return;
+  }
   e.innerHTML = `<i style="background-image:url('${esc(d.posterUrl)}')"></i><div>Продолжить просмотр<b>${esc(d.title)}</b>Серия ${d.ep + 1}</div><a href="#/release/${esc(d.key)}" aria-label="Смотреть">${svg("play-fill", 20)}</a><button aria-label="Скрыть">${svg("close", 18)}</button>`;
   e.onclick = ev => { if (ev.target.closest("button")) return; location.hash = "#/release/" + d.key; };
   e.querySelector("button").onclick = () => { barOff = true; e.hidden = true; };
@@ -46,6 +61,9 @@ function route(){
   document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.n === page));
   document.title = APP_NAME + " — аниме онлайн";
   document.documentElement.classList.toggle("pg-settings", page === "settings");
+  // сброс живого поиска в шапке: поиск() переустановит обработчик на своей странице
+  const hqs = $("#hq");
+  if (hqs){ hqs.oninput = null; if (page !== "search") hqs.value = ""; }
   setTimeout(nyApply, 0);
   if (cm) catalog();
   else if (rm) release(decodeURIComponent(rm[1]));
@@ -59,6 +77,7 @@ function route(){
   bar(page === "home" || page === "list");
   window.scrollTo(0, 0);
 }
+
 window.addEventListener("hashchange", route);
 route();
 achSync();

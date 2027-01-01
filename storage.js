@@ -35,7 +35,9 @@ const KIND_NAME = {"1":"Сериал","2":"Фильм","3":"OVA","4":"Дорам
 const STATUS_NAME = {"1":"Вышел","2":"Выходит","3":"Анонс"};
 
 const $ = s => document.querySelector(s), app = $("#app");
-document.getElementById("nm").textContent = APP_NAME;
+// Название в логотипе: последняя буква обёрнута в span — так её можно отдельно
+// окрасить (в «Обновлённой» — акцентным цветом). В «Классике» span без стилей.
+document.getElementById("nm").innerHTML = APP_NAME.slice(0, -1) + '<span class="x">' + APP_NAME.slice(-1) + "</span>";
 
 const plur = (n, one, few, many) => { const a = n % 10, b = n % 100; return n + " " + (a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many); };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -88,6 +90,9 @@ const ICONS = {
   'chevron-up': '<path d="M19 15l-7-7-7 7"/>',
   external: '<path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
   'arrow-up': '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  'arrow-left': '<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7-2.7"/>',
   // метки
   star: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   'star-fill': '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
@@ -124,7 +129,7 @@ function toast(t, ic){ if (S.toasts === "0") return; const e = $("#toast"); e.in
 // Поле в настройках можно очистить: тогда пойдёт публичная цепочка прокси, а при
 // её неудаче — авто-откат на резервный плеер.
 const DEFAULT_PROXY = "https://anifreex.igorkorobko88.workers.dev";
-const S = {name:"Аниме-фан", avatar:"fox", avatarImg:"", q:"720p", accent:"", dens:"", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:DEFAULT_PROXY, rate:"1", skip:"btn", ...(store.get("hk:set") || {})};
+const S = {name:"Аниме-фан", avatar:"fox", avatarImg:"", q:"720p", accent:"", dens:"", design:"classic", autoplay:true, voice:"", prog:true, related:true, rnd:true, hideSeen:false, glass:true, newyear:true, own:true, proxy:DEFAULT_PROXY, rate:"1", skip:"btn", ...(store.get("hk:set") || {})};
 const saveS = () => store.set("hk:set", S);
 const avatarHTML = cls => `<div class="${cls}">${S.avatarImg ? `<img src="${esc(S.avatarImg)}" alt="">` : svg(avName(S.avatar))}</div>`;
 const THEMES = ["dark", "light", "amoled"];
@@ -138,13 +143,29 @@ function setTheme(t){
   const btn = $("#th"); btn.innerHTML = svg(TH_ICON[nx], 20); btn.title = "Тема: " + (TH_NAME[k] || k);
 }
 function setAccent(c){
-  const st = document.documentElement.style;
-  if (c) { st.setProperty("--acc", c); st.setProperty("--acc2", "color-mix(in srgb," + c + " 55%, #ff7a8a)"); }
-  else { st.removeProperty("--acc"); st.removeProperty("--acc2"); }
+  // Ставим и на <html>, и на <body>, чтобы выбранный пользователем акцент
+  // применялся в обоих дизайнах (в «Обновлённой» часть цветов берётся с body).
+  const acc2 = c ? "color-mix(in srgb," + c + " 55%, #ff7a8a)" : "";
+  [document.documentElement.style, document.body ? document.body.style : null].forEach(st => {
+    if (!st) return;
+    if (c){ st.setProperty("--acc", c); st.setProperty("--acc2", acc2); }
+    else { st.removeProperty("--acc"); st.removeProperty("--acc2"); }
+  });
 }
 function setDens(v){ const r = document.documentElement; if (v) r.dataset.dens = v; else delete r.dataset.dens; }
 function brutApply(){ const r = document.documentElement; if (S.brut) r.dataset.brut = S.brut; else delete r.dataset.brut; }
 function setGlass(on){ const r = document.documentElement; if (on) delete r.dataset.glass; else r.dataset.glass = "off"; }
+// Дизайн — отдельный вариант оформления главной. «Классическая» — прежний вид
+// как есть (по умолчанию, в т.ч. для сохранённого ранее выбора «Сакура»),
+// «Обновлённая» — новый дизайн главной: класс design-updated на <body>, чтобы
+// стили не пересекались. Применяется сразу, без перезагрузки.
+function designApply(){
+  const updated = S.design === "updated";
+  document.body.classList.toggle("design-updated", updated);
+  // оттенок свечения-градиента сверху зависит от времени суток
+  const h = new Date().getHours();
+  document.body.dataset.daypart = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "day" : h >= 17 && h < 22 ? "evening" : "night";
+}
 // режим ПК: авто (по ширине и типу указателя), принудительно вкл или выкл
 function pcApply(){
   const wide = matchMedia("(min-width:1025px) and (hover:hover) and (pointer:fine)");
@@ -152,7 +173,7 @@ function pcApply(){
   if (!pcApply.on){ pcApply.on = true; wide.addEventListener("change", pcApply); }
 }
 $("#th").onclick = () => { const cur = document.documentElement.dataset.theme || "dark"; setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]); };
-setTheme(store.get("hk:theme") || "auto"); setAccent(S.accent); setDens(S.dens); setGlass(S.glass !== false); brutApply(); pcApply();
+setTheme(store.get("hk:theme") || "auto"); setAccent(S.accent); setDens(S.dens); setGlass(S.glass !== false); brutApply(); pcApply(); designApply();
 
 let _dbT = 0;
 const persistDb = () => { clearTimeout(_dbT); _dbT = setTimeout(() => { store.set("hk:db", db); achSync(); }, 250); };

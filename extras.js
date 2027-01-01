@@ -412,11 +412,13 @@
     const wrap = document.createElement("div");
     wrap.className = "anx-tools"; wrap.id = "anxtools";
     // Компактная плитка: только иконка и короткая подпись под ней (без описаний).
-    const item = (k, ic, c, t) => '<button class="anxtile" data-anx="' + k + '" aria-label="' + t + '"><i style="--c:' + c + '">' + svg(ic, 22) + "</i><span>" + t + "</span></button>";
+    // Плитка: иконка и подпись. Короткое пояснение (<small>) показывается в
+    // «Классике»; в «Обновлённой» оно скрыто — там у плиток компактный вид.
+    const item = (k, ic, c, t, s) => '<button class="anxtile" data-anx="' + k + '" aria-label="' + t + '"><i style="--c:' + c + '">' + svg(ic, 22) + "</i><span>" + t + "</span><small>" + s + "</small></button>";
     wrap.innerHTML =
-      item("vibe", "sparkles", "#a86fe0", "По вайбу")
-      + item("time", "history", "#2fb877", "Под время")
-      + item("together", "heart", "#e5647a", "Вдвоём");
+      item("vibe", "sparkles", "#a86fe0", "По вайбу", "по настроению")
+      + item("time", "history", "#2fb877", "Под время", "25 мин или вечер")
+      + item("together", "heart", "#e5647a", "Вдвоём", "общий список по коду");
     const anchor = document.querySelector(".homebar") || document.querySelector(".pills");
     if (anchor) anchor.after(wrap); else app.prepend(wrap);
     wrap.onclick = function (e) {

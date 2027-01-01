@@ -521,3 +521,225 @@ html[data-brut] .homebar #rnd{background:var(--acc)!important}
 .moodcol{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:34px}
 .moodcol b{font-size:20px;line-height:1}
 .moodcol small{color:var(--dim);font-size:11px}
+
+/* ===================== дизайн «Обновлённая» (body.design-updated) ===================== */
+/* Новый вид главной: включается классом design-updated на <body>. «Классическая»
+   (в том числе сохранённый ранее выбор «Сакура») не затрагивается — все правила ниже
+   действуют только при этом классе. Меняется только главная страница. Медиа-запросы,
+   размер шрифта html/body и viewport не трогаем. */
+
+/* поиск в шапке — только иконкой, поэтому поле поиска скрыто */
+.hsearch{display:none}
+/* короткое пояснение у плиток подборок не показываем — подпись в одну строку */
+.anx-tools .anxtile small{display:none}
+
+/* --- шапка: логотип без квадратного фона, круглые иконки (без поиска —
+   он есть круглым кружком в нижней панели) --- */
+body.design-updated .logo i{
+  width:26px;height:26px;border-radius:0;box-shadow:none;
+  background:url("./icon-192.png") center/contain no-repeat;
+}
+body.design-updated .logo .x{color:var(--acc)}
+
+/* --- едва заметное свечение-градиент сверху, оттенок — по времени суток --- */
+body.design-updated main{
+  padding-bottom:210px;
+  background-image:radial-gradient(760px 300px at 50% 0,color-mix(in srgb,var(--glow,#8f5cf0) 20%,transparent),transparent 72%);
+  background-repeat:no-repeat;
+}
+body.design-updated[data-daypart=morning]{--glow:#ffb75c}
+body.design-updated[data-daypart=day]{--glow:#4b8cff}
+body.design-updated[data-daypart=evening]{--glow:#ff5c8e}
+body.design-updated[data-daypart=night]{--glow:#8f5cf0}
+
+/* --- три компактные плитки подборок: тёмные приглушённые градиенты --- */
+body.design-updated .anx-tools{gap:10px}
+body.design-updated .anx-tools .anxtile{
+  padding:11px 8px;gap:6px;border:0;border-radius:16px;color:#fff;min-height:0;
+}
+body.design-updated .anx-tools .anxtile i{width:32px;height:32px;border-radius:10px;background:#ffffff20}
+body.design-updated .anx-tools .anxtile span{
+  font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+body.design-updated .anx-tools .anxtile[data-anx=vibe]{background:linear-gradient(135deg,#3b2952,#241a33)}
+body.design-updated .anx-tools .anxtile[data-anx=time]{background:linear-gradient(135deg,#1f3540,#152229)}
+body.design-updated .anx-tools .anxtile[data-anx=together]{background:linear-gradient(135deg,#3f2433,#251822)}
+
+/* --- «Продолжить просмотр»: компактная полоса с кадром, прогрессом и play --- */
+body.design-updated #cont{border-radius:18px;padding:8px 10px}
+body.design-updated #cont i{flex:0 0 44px;height:44px;border-radius:12px}
+body.design-updated #cont div{display:flex;flex-direction:column;gap:2px}
+body.design-updated #cont .cs{font-size:12px;color:var(--dim)}
+body.design-updated #cont .cbar{
+  display:block;margin-top:5px;height:4px;border-radius:999px;overflow:hidden;
+  background:color-mix(in srgb,var(--text) 16%,transparent);
+}
+body.design-updated #cont .cbar i{
+  display:block;height:100%;width:0;flex:none;border-radius:999px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2));
+}
+
+/* --- «Подборка дня»: мозаика bento с несимметричной сеткой --- */
+body.design-updated .u-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 12px}
+body.design-updated .u-head h2{font:800 19px var(--head);margin:0}
+body.design-updated .u-all{font-size:13px;font-weight:600;color:var(--acc)}
+body.design-updated .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+body.design-updated .bento .bc{
+  position:relative;display:block;overflow:hidden;border-radius:18px;border:0;padding:0;margin:0;
+  background:var(--card);color:#fff;min-height:0;cursor:pointer;text-align:left;
+}
+body.design-updated .bento .b-a{grid-column:span 2;grid-row:span 2}
+body.design-updated .bento .b-c{grid-column:span 2}
+body.design-updated .bento .bc:not(.b-a):not(.b-c){aspect-ratio:1/1}
+body.design-updated .bento .bp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+body.design-updated .bento .bo{
+  position:absolute;left:0;right:0;bottom:0;padding:26px 10px 8px;
+  background:linear-gradient(transparent,rgba(0,0,0,.82));
+  display:flex;flex-direction:column;gap:2px;
+}
+body.design-updated .bento .bo b{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.design-updated .bento .bo span{font-size:11px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.design-updated .bento .blind{
+  background:linear-gradient(135deg,#6a47f5,#8f5cf0);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;
+}
+body.design-updated .bento .blind .bq{font:800 42px var(--head);line-height:1}
+body.design-updated .bento .blind small{font-size:10.5px;opacity:.9;text-align:center;padding:0 6px}
+
+/* ===================== меню внутри плеера (оверлей) ===================== */
+/* В своём (HLS) плеере меню управления просмотром живёт оверлеем прямо в кадре,
+   вместе с остальными контролами: показывается по тапу по видео и прячется само.
+   В iframe-плеере (Kodik и пр.) меню остаётся под плеером, как было — там правил
+   ниже нет. Медиа-запросы, размер шрифта html/body и viewport не затрагиваются. */
+
+/* меню: нижняя полоса поверх видео, вплотную над панелью управления (.pctl) */
+.pbar.ovl{
+  position:absolute;left:0;right:0;bottom:var(--pctlh,0px);z-index:9;margin:0;border:0;border-radius:0;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 88%,transparent) 60%);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:none;
+  transition:opacity .18s,transform .18s;
+}
+.pbar.ovl.hide{opacity:0;transform:translateY(10px);pointer-events:none}
+.pbar.ovl .prow{gap:6px}
+.pbar.ovl .nb,.pbar.ovl .epick{min-height:44px;height:44px}
+/* триггеры шторок — видны только в оверлее, вместо нативных <select> */
+.pbar .sel{display:none}
+.pbar.ovl select{display:none}
+.pbar.ovl .sel{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;height:44px;padding:0 12px;
+  border-radius:14px;border:1px solid color-mix(in srgb,var(--text) 14%,transparent);
+  background:color-mix(in srgb,var(--card) 56%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:inherit;font-weight:600;cursor:pointer;box-shadow:0 8px 26px #0004,inset 0 1px 0 color-mix(in srgb,#fff 20%,transparent);
+}
+.pbar.ovl .sel:hover{background:color-mix(in srgb,var(--acc) 26%,transparent)}
+.pbar.ovl .sel span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar.ovl .sel i{font-style:normal;color:var(--dim);flex:0 0 auto}
+#tsBtn{flex:2 1 0}#ssBtn{flex:1 1 0}#qsBtn{flex:.8 1 0}
+/* «⋯» в оверлее раскрывается поверх низа кадра, а не за его пределы */
+.pbar.ovl .pmenu{top:auto;bottom:0;left:0;right:0;min-width:0;max-height:min(70vh,260px);overflow:auto;border-radius:16px 16px 0 0;z-index:14}
+
+/* шторки выбора: серии, озвучка, источник, качество */
+.sheetbk{position:absolute;inset:0;z-index:13;padding:0;border:0;background:#0007;cursor:pointer}
+.sheetbk[hidden]{display:none}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:14;margin:0;max-height:86%;
+  display:flex;flex-direction:column;padding:6px 6px calc(8px + env(safe-area-inset-bottom));
+  border-radius:18px 18px 0 0;overflow:hidden;
+}
+.sheet[hidden]{display:none}
+.sheet-h{display:flex;align-items:center;gap:10px;padding:6px 12px 8px;font:700 15px var(--head)}
+.sheet-h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet-h button{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 10%,transparent);color:inherit;font-size:14px;cursor:pointer}
+.sheet-b{display:flex;flex-direction:column;gap:2px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.so{text-align:left;padding:12px 14px;border:0;border-radius:12px;background:transparent;color:inherit;font-size:14px;cursor:pointer}
+.so:hover{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.so.on{background:color-mix(in srgb,var(--acc) 30%,transparent);font-weight:700}
+
+/* панель серий в оверлее — тоже шторка снизу */
+.epanel.ovl{
+  position:absolute;left:0;right:0;bottom:0;z-index:14;margin:0;max-height:86%;overflow:auto;
+  padding:12px 12px calc(12px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;
+}
+.epanel.ovl .epgrid{max-height:none;overflow:visible}
+
+/* кнопки поверх видео не должны уезжать под меню */
+.stage.hasmenu #skip{bottom:calc(var(--cth,150px) + 14px)}
+.stage.hasmenu #skipf{bottom:calc(var(--cth,150px) + 66px)}
+.stage.hasmenu .nextpeek{bottom:calc(var(--cth,150px) + 14px)}
+
+/* ===================== оверлей управления HLS-плеера ===================== */
+/* Свой интерфейс поверх видео только для основного (HLS) плеера. Внешний
+   iframe-плеер (Kodik и пр.) это не затрагивает: там #pui скрыт, а меню
+   остаётся под плеером как раньше. Медиа-запросы, размер шрифта html/body
+   и viewport не затрагиваются. */
+.pui{position:absolute;inset:0;z-index:9;pointer-events:none;color:#fff;
+  transition:opacity .18s,visibility .18s}
+.pui[hidden]{display:none}
+.pui.hide{opacity:0;visibility:hidden;pointer-events:none}
+.pui-top,.pui-mid,.pui-bot,.pui-pills,.pui-actions{pointer-events:none}
+.pui button,.pui .pui-pill,.pui .pui-seek{pointer-events:auto}
+
+/* верх: назад, название, пилюли серии/озвучки, шестерёнка и замок */
+.pui-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
+  padding:10px 12px calc(26px + env(safe-area-inset-top));
+  background:linear-gradient(#000c,#0006 55%,transparent)}
+.pui-back,.pui-rb{border:0;background:#0006;color:#fff;cursor:pointer;
+  width:38px;height:38px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:background .15s,transform .15s}
+.pui-back:hover,.pui-rb:hover{background:#000a}
+.pui-back:active,.pui-rb:active{transform:scale(.92)}
+.pui-title{flex:1 1 auto;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000a}
+.pui-pills{display:flex;gap:6px;flex:0 0 auto;max-width:56%;min-width:0}
+.pui-pill{display:inline-flex;align-items:center;gap:4px;max-width:210px;min-width:0;
+  padding:6px 12px;border-radius:999px;border:1px solid #ffffff2e;background:#0009;color:#fff;
+  font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .15s}
+.pui-pill:hover{background:color-mix(in srgb,var(--acc) 30%,#0009)}
+.pui-pill span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pui-pill svg{flex:0 0 auto;opacity:.85}
+.pui-actions{display:flex;gap:6px;flex:0 0 auto;align-items:center}
+
+/* центр: предыдущая серия / пауза-плей / следующая серия */
+.pui-mid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;gap:24px}
+.pui-c{width:52px;height:52px;border-radius:50%;border:0;background:#0007;color:#fff;cursor:pointer;
+  display:grid;place-items:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  transition:background .15s,transform .15s}
+.pui-c:hover{background:#000a}
+.pui-c:active{transform:scale(.92)}
+.pui-c:disabled{opacity:.3;cursor:default}
+.pui-c.big{width:72px;height:72px}
+
+/* низ: полоса прогресса, время, PiP и полный экран */
+.pui-bot{position:absolute;left:0;right:0;bottom:0;
+  padding:28px 14px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#000c)}
+.pui-seek{position:relative;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.pui-seek i{position:relative;display:block;width:100%;height:4px;border-radius:999px;background:#fff3}
+.pui-seek .fil{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--acc)}
+.pui-seek .seg{position:absolute;top:0;bottom:0;border-radius:999px;background:#ffffffb0}
+.pui-row{display:flex;align-items:center;gap:10px;margin-top:4px}
+.pui-time{font-size:12px;font-variant-numeric:tabular-nums;color:#eaeaf6;text-shadow:0 1px 4px #000a}
+.pui-row .pui-actions{margin-left:auto}
+
+/* замок: при блокировке виден только замок, остальное управление скрыто */
+.pui.locked .pui-back,.pui.locked .pui-title,.pui.locked .pui-pills,
+.pui.locked #puiGear,.pui.locked .pui-mid,.pui.locked .pui-bot{display:none}
+.pui.locked .pui-top{justify-content:flex-end;background:linear-gradient(#0009,transparent)}
+
+/* меню-шестерёнка: панель справа поверх видео */
+.pui-set{position:absolute;right:0;top:0;bottom:0;z-index:15;width:min(285px,82%);
+  display:flex;flex-direction:column;gap:2px;overflow:auto;
+  padding:calc(14px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,#05060c 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#fff;box-shadow:-10px 0 30px #0006}
+.pui-set[hidden]{display:none}
+.pui-set-h{display:flex;align-items:center;gap:8px;padding:4px 6px 10px;font:700 14px var(--head);opacity:.9}
+.pui-setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px;border:0;border-radius:12px;background:transparent;color:inherit;
+  font-size:14px;cursor:pointer;text-align:left;transition:background .15s}
+.pui-setrow:hover{background:#ffffff1a}
+.pui-setrow[hidden]{display:none}
+.pui-setrow b{color:#cfd2e6;font-weight:600;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

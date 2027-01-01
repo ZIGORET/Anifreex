@@ -53,9 +53,54 @@ async function pool(sorts){
   return dedupe(items);
 }
 
+// ---- обновлённый дизайн главной (body.design-updated) --------------------
+const bmeta = o => { const p = []; if (o.rating) p.push("★ " + (+o.rating).toFixed(1)); if (o.year) p.push(o.year); if (o.kind) p.push(esc(o.kind)); if (o.eps) p.push(o.eps + " эп."); return p.join(" · "); };
+const bcard = (o, c) => `<a class="bc ${c}" href="#/release/${esc(o.key)}">${posterImg(o.posterUrl, "bp")}<div class="bo"><b>${esc(o.title)}</b><span>${bmeta(o)}</span></div></a>`;
+
+// Блок мозаики из 5 клеток, целиком заполняющий 3-колоночную сетку: большая b-a
+// (2×2) рядом с двумя квадратами b-b, затем широкая b-c и квадрат b-b. Порядок и
+// расположение размеров каждый раз случайны, поэтому мозаика выглядит по-разному,
+// но «дыр» не образуется. Клетки-квадраты (b-b) можно заменить слепой рекомендацией.
+function bentoBlock(){
+  const big  = () => Math.random() < 0.5 ? ["b-a", "b-b", "b-b"] : ["b-b", "b-a", "b-b"];
+  const wide = () => Math.random() < 0.5 ? ["b-c", "b-b"] : ["b-b", "b-c"];
+  return Math.random() < 0.5 ? [...big(), ...wide()] : [...wide(), ...big()];
+}
+
+async function homeUpdated(here){
+  const top = await pool([1, 3]);
+  const nw = await pool([0]).catch(() => []);
+  // большой пул из топа и новинок: на каждую загрузку главной берём из него свою
+  // случайную выборку, поэтому подборка полностью обновляется при перезагрузке.
+  const all = dedupe([...top, ...nw]).slice(0, 50);
+  // 5 клеток в блоке; один блок при малом пуле, иначе два (10 карточек)
+  const blocks = all.length >= 10 ? 2 : all.length >= 5 ? 1 : 0;
+  if (location.hash !== here) return;
+  if (!blocks){ app.innerHTML = '<div class="msg">Ничего не найдено.</div>'; return; }
+  const CLS = Array.from({ length: blocks }, () => bentoBlock()).flat();
+  const picks = sample(all, CLS.length); // без повторов внутри мозаики
+  // слепая рекомендация — всегда квадратная клетка, на своей роли в паттерне
+  const squares = CLS.map((c, i) => c === "b-b" ? i : -1).filter(i => i >= 0);
+  const bi = squares[squares.length >> 1];
+  const cards = CLS.map((c, i) => i === bi
+    ? '<button class="bc blind" id="blind" aria-label="Слепая рекомендация"><span class="bq">?</span><small>нажми, чтобы открыть</small></button>'
+    : bcard(picks[i], c));
+  app.innerHTML = `<div class="u-head"><h2>Подборка дня</h2><a class="u-all" href="#/catalog">Все</a></div><div class="bento">${cards.join("")}</div>`;
+  const bl = $("#blind");
+  // слепая рекомендация: случайный тайтл (существующая логика anix.random + запасной вариант)
+  if (bl) bl.onclick = async () => {
+    try { const d = await anix.random(); const r = d.release || d.content; if (r && r.id){ location.hash = "#/release/" + r.id; return; } } catch(e){}
+    if (all.length) location.hash = "#/release/" + all[Math.floor(Math.random() * all.length)].key;
+  };
+  // три плитки подборок (по вайбу, под время, вдвоём) — extras.js вставит их сверху
+  if (typeof homeExtras === "function") homeExtras();
+}
+
 async function home(){
   const here = location.hash; skeleton();
   try {
+    // обновлённый дизайн главной — своя разметка, классическая не затрагивается
+    if (document.body.classList.contains("design-updated")) return homeUpdated(here);
     let gs;
     if (homeTab === "top"){
       // популярные и высокооценённые релизы Anixart
